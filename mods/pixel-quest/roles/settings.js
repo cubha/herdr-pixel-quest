@@ -25,7 +25,7 @@ import { PINNED } from "../look.js";
 
 // The settings card's picture: the dark and light looks' own, else the zone's.
 const CARD = { dungeon: "look-dark-l", sunlit: "look-light-l" };
-const TABS = [["look", "모양", "ico-crystal"], ["sound", "알림", "ico-potion"], ["quest", "퀘스트·파티", "ico-key"]];
+const TABS = [["look", "모양", "ico-crystal"], ["sound", "알림", "ico-note"], ["quest", "퀘스트·파티", "ico-key"]];
 
 export default class Settings {
   init(_p, cx) {
@@ -260,7 +260,7 @@ export default class Settings {
         .border(u(2)).border_color(this.tab === k ? P.b2 : "#00000000").when(this.tab === k, (el) => el.bg(P.raised))
         .hover((s) => s.bg(P.hover))
         .on_click((_e, cx) => { this.tab = k; this.armed = null; this.note = ""; cx.notify(); })
-        .child(pic(u, art, 16))
+        .child(pic(u, art, 16, art === "ico-note" ? 18 : 16))
         .child(div().text_color(this.tab === k ? P.gt : P.text).child(label))));
     const page = this.tab === "look" ? this.look(u) : this.tab === "sound" ? this.sound(u) : this.quest(u);
     const body = v_flex().size_full().gap(u(8))

@@ -70,7 +70,7 @@ export default class Quest {
     const ttl = p.levelUp ? "레벨 업!" : legend ? "전설의 퀘스트 완료!" : "퀘스트 완료!";
     let lines;
     if (p.levelUp) {
-      const got = rewardsAt(p.levelUp);
+      const got = p.fresh === false ? [] : rewardsAt(p.levelUp);
       lines = [
         div().text_color(P.text).child(`Lv.${p.levelUp} · ${titleOf(p.levelUp)}`),
         got.length
@@ -81,7 +81,7 @@ export default class Quest {
       ];
       // Frames and banners the level opens: put on at once (the same choice as the
       // adventure log's 꾸미기 tab).
-      const wear = equipables(p.levelUp, { frame: shared("pq.frame"), banner: shared("pq.bannerStyle") });
+      const wear = p.fresh === false ? [] : equipables(p.levelUp, { frame: shared("pq.frame"), banner: shared("pq.bannerStyle") });
       if (wear.length) lines.push(h_flex().gap(u(6)).items_center().justify_center()
         .children(wear.map((w) => button(u, `wear-${w.kind}`,
           small(u, w.on ? `${w.text} 착용 중` : `${w.text} 바로 착용`, w.on ? P.gt : P.text),

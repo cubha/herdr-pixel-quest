@@ -26,7 +26,7 @@
 import { div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { props, closeOverlay } from "herdr";
-import { P, unit, root, pic, frame, plaque, small, button, eco, setEco, coin, announce, best, hero, heroPortrait, gearIcon, gearSlot, HERO_BG, lvInfo, zoneNow, reb, shard, expText, doReborn, framePic } from "../kit.js";
+import { P, unit, root, pic, frame, plaque, small, button, eco, setEco, coin, announce, best, hero, heroPortrait, gearIcon, gearSlot, HERO_BG, lvInfo, zoneNow, reb, shard, expText, doReborn, framePic, noteIcon } from "../kit.js";
 import { PETS, PETS_STAR, PET_UP, GROW, buy, choose, howTo, fmt, petArt, petStage, stageOf, buyZone, ZONE_PRICE, upgradePet, short } from "../economy.js";
 import { MAX_STARS, REBORN_SHARDS, FRAME_COST, mult, canReborn, hasFrame, buyFrame, overLeft } from "../reborn.js";
 import { soundBy, soundOpen, buySound } from "../sounds.js";
@@ -343,7 +343,7 @@ export default class Character {
     });
     const snd = soundBy("star"), so = soundOpen(e, "star");
     items.push({
-      key: "sound", name: `효과음 "${snd.name}"`, color: STAR, art: pic(u, "ico-scroll", 16), view: box(pic(u, "ico-scroll-x3", 48)),
+      key: "sound", name: `효과음 "${snd.name}"`, color: STAR, art: noteIcon(u), view: box(pic(u, "ico-note-x3", 48, 54)),
       sub: `알림 소리 세트입니다.\n(${snd.desc})`, note: so ? "설정의 알림에서\n고를 수 있습니다." : "",
       cost: so ? null : { shard: snd.open.shard, gold: snd.open.gold }, label: so ? "보유" : "구매", off: so, tag: so ? small(u, "보유", OWN) : null, go: (cx) => say(buySound(eco(), "star"), cx),
     });

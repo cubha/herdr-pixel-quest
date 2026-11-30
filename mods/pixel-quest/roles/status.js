@@ -311,7 +311,7 @@ export default class Status {
 
   // try: a level to show the level-up banner for (pixel-quest.levelup, nothing counted).
   fanfare(a, count = true, tryLv = null) {
-    const before = lvInfo().lv;
+    const before = lvInfo().lv, bestBefore = best();
     // Under a star a quest is worth more EXP (1.5 to 3).
     const n = (Number(shared("pq.quests")) || 0) + (count ? mult(reb().stars) : 0);
     const title = this.nameOf(a);
@@ -334,7 +334,9 @@ export default class Status {
     }
     const after = tryLv ?? progressAt(n, shared("pq.floor")).lv;
     const up = Boolean(tryLv) || (count && after > before);
-    const wear = up ? equipables(after, { frame: shared("pq.frame"), banner: shared("pq.bannerStyle") }) : [];
+    // A level reached again after a rebirth opens nothing new: its rewards came with the first time.
+    const fresh = Boolean(tryLv) || after > bestBefore;
+    const wear = up && fresh ? equipables(after, { frame: shared("pq.frame"), banner: shared("pq.bannerStyle") }) : [];
     // The level that opens a rebirth: the banner says so (with the guide, before the first one).
     const reborn = up && canReborn(eco(), after) && (Boolean(tryLv) || !canReborn(eco(), before));
     if (shared("pq.banner") === false && !up) return;
@@ -343,7 +345,7 @@ export default class Status {
     const style = pick("banner", shared("pq.bannerStyle"), best());
     const id = openOverlay({
       mod: "pixel-quest", kind: "window", key: "pq-quest", frame: "none", width: 360, height: (wear.length ? 142 : 112) + (gold ? 16 : 0) + (loot ? 34 : 0) + (reborn ? 26 : 0),
-      props: { role: "quest", title, agent: a.address, pane: a.pane, quests: expText(n), exp: mult(reb().stars), style, levelUp: up ? after : null, gold, loot, reborn: reborn ? (reb().stars ? "again" : "first") : null },
+      props: { role: "quest", title, agent: a.address, pane: a.pane, quests: expText(n), exp: mult(reb().stars), style, levelUp: up ? after : null, fresh, gold, loot, reborn: reborn ? (reb().stars ? "again" : "first") : null },
     });
     setShared("pq.banner.open", id);
   }

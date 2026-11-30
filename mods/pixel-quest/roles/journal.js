@@ -10,7 +10,7 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { props, shared, setShared, closeOverlay } from "herdr";
-import { P, unit, root, pic, frame, plaque, small, button, cells, lvInfo, best, rewardIcon, bannerIcon, frameKey, framePic, eco, medalIcon, reb, expText, shard, doReborn } from "../kit.js";
+import { P, unit, root, pic, frame, plaque, small, button, cells, lvInfo, best, rewardIcon, bannerIcon, frameKey, framePic, eco, medalIcon, reb, expText, shard, doReborn, openHero, openSettings, noteIcon } from "../kit.js";
 import { MEDALS, progressOf, medalGold, medalPet, medalZone, fmt } from "../economy.js";
 import { REWARDS, FRAMES, BANNERS, MAX_LV, total, titleOf, pick } from "../progress.js";
 import { overLeft, OVER, FULL, MAX_STARS, REBORN_SHARDS, mult, canReborn, rebornShards } from "../reborn.js";
@@ -58,14 +58,19 @@ export default class Journal {
     const tile = (id, w, art, name) => v_flex().id(`jn-new-${id}`).w(u(w)).flex_none().items_center().gap(u(4)).py(u(6)).bg(P.chrome).border(u(2)).border_color(P.ink)
       .child(h_flex().h(u(46)).items_end().justify_center().gap(u(4)).children(art)).child(small(u, name, P.text));
     return v_flex().flex_1().min_h(0).gap(u(8))
-      .child(div().child("환생하면 새로 만날 수 있습니다."))
+      .child(div().child(reb().stars ? "환생으로 새로 열렸습니다." : "환생하면 새로 만날 수 있습니다."))
       .child(h_flex().flex_wrap().gap(u(6))
         .child(tile("pet", 124, [pic(u, "pet-star-1-a", 24, 20), pic(u, "pet-star-2-a", 28, 24), pic(u, "pet-star-3-a", 40, 28)], "달 망토 정령"))
         .child(tile("set", 204, [pic(u, "hero/it-astral1-h", 38), pic(u, "hero/it-astral1-t", 58, 38), pic(u, "hero/it-astral1-w", 18, 38)], "성소 세트"))
         .child(tile("frame", 124, [framePic(u, "star")], "별 액자"))
-        .child(tile("sound", 204, [pic(u, "ico-scroll", 16)], "효과음 \"별의 종\"")))
+        .child(tile("sound", 204, [noteIcon(u)], "효과음 \"별의 종\"")))
       .child(v_flex().flex_none().items_center().gap(u(4)).py(u(6)).bg(P.chrome).border(u(2)).border_color(P.ink)
-        .child(pic(u, "zone/astral/card", 128, 80)).child(small(u, "구역 \"별의 성소\"", P.text)));
+        .child(pic(u, "zone/astral/card", 128, 80)).child(small(u, "구역 \"별의 성소\"", P.text)))
+      .when(reb().stars > 0, (x) => x.child(v_flex().flex_none().gap(u(4))
+        .child(h_flex().gap(u(6)).items_center().child(div().flex_1().min_w(0).child(small(u, "별조각 상점은 캐릭터 창의 상점에 있습니다.", P.muted)))
+          .child(button(u, "jn-go-shop", small(u, "별조각 상점 열기", P.g3), () => { openHero("shop", "star"); this.close(); }, { on: true, pad: [1, 8] })))
+        .child(h_flex().gap(u(6)).items_center().child(div().flex_1().min_w(0).child(small(u, "구역은 설정의 모양에서 고릅니다.", P.muted)))
+          .child(button(u, "jn-go-zone", small(u, "구역 고르기", P.g3), () => { openSettings(); this.close(); }, { on: true, pad: [1, 8] })))));
   }
 
   // 환생: the stars now, the rebirth (or why not yet), what it pays.
@@ -111,7 +116,7 @@ export default class Journal {
       .child(h_flex().gap(u(6)).items_center()
         .child(div().flex_1())
         .child(button(u, "jn-ask-no", small(u, "취소", P.text), (_e, cx) => { this.ask = false; cx.notify(); }, { pad: [2, 10] }))
-        .child(button(u, "jn-ask-yes", small(u, "환생", P.g3), (_e, cx) => { this.ask = false; const r = doReborn(); this.hint = r.msg; cx.notify(); }, { on: true, pad: [2, 10] })));
+        .child(button(u, "jn-ask-yes", small(u, "환생", P.g3), (_e, cx) => { this.ask = false; const first = !reb().stars, r = doReborn(); this.hint = r.msg; if (r.ok && first) this.guide = 1; cx.notify(); }, { on: true, pad: [2, 10] })));
     return frame(u, "gold", box, { pad: [10, 12] }).w(u(260));
   }
 
@@ -223,7 +228,7 @@ export default class Journal {
         .child(content)
         .child(h_flex().gap(u(8)).items_center()
           .child(div().flex_1().min_w(0).truncate().child(small(u, hint, P.muted)))
-          .when(this.tab === "reborn" && !this.hint, (x) => x.child(button(u, "jn-guide", small(u, "환생 안내", P.text), (_e, cx) => { if (this.ask) return; this.guide = 0; cx.notify(); }, { pad: [1, 8] })))
+          .when(this.tab === "reborn", (x) => x.child(button(u, "jn-guide", small(u, "환생 안내", P.text), (_e, cx) => { if (this.ask) return; this.guide = 0; cx.notify(); }, { pad: [1, 8] })))
           .child(button(u, "jn-close", small(u, "닫기", P.text), () => { if (!this.ask) this.close(); }, { pad: [1, 8] })));
     }
     return root(u, div().id("journal").relative().size_full().on_mouse_down("left", (_e, cx) => cx.stop_propagation())

@@ -466,6 +466,8 @@ export function doReborn() {
   applyLook();
   return r;
 }
+/** The sound icon (a note, 8x9 art px): alert sounds wherever they are shown. */
+export const noteIcon = (u) => pic(u, "ico-note", 16, 18);
 /** The gold coin (8x8 art px). */
 export const coin = (u) => pic(u, "coin", 16);
 /** A medal (12x14 art px); a missing one as a black silhouette at 40%. */
