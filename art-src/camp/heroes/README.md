@@ -6,4 +6,4 @@ Small adventurers for the camp scenes. The dungeon battle screen keeps the 120×
 - `sheet-1x.png`: all heroes on the navy ground, 48×72 per cell. `sheet-x6.png` is the same sheet enlarged for viewing.
 - `concept/`: the high-resolution SD concepts the sprites were drawn from.
 
-Status: standing pose only. Not used by the mod yet.
+Status: all ten confirmed (2026-12-01). Standing pose only. Not used by the mod yet.
