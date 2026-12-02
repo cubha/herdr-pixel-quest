@@ -184,6 +184,27 @@ same = lambda a, b: np.abs(a[..., :3] - b[..., :3]).sum(-1) == 0
 STAT = dict(forced=0, crumbs=0)
 
 
+def slide(a, T, dx, ins, ph, left, clean=True):
+    """The cells T of a layer moved dx to the right; what lands inside the helmet is under it (dropped).
+    Where a light cell of it then looks at the helmet across a cell or two of ground, it gets the dark
+    line (the cut is not an edge the drawing had). Bits of under ten cells left alone back there go."""
+    if not dx or not T.any():
+        return
+    src = a.copy(); a[T] = 0
+    ys, xs = np.where(T & (src[..., 3] > 0))
+    ok = xs + dx < a.shape[1]; ys, xs = ys[ok], xs[ok]
+    ok = ~ins[ys, xs + dx]; ys, xs = ys[ok], xs[ok]
+    a[ys, xs + dx] = src[ys, xs]
+    W = a.shape[1]
+    for y, x in zip(ys, xs + dx):
+        if a[y, x, :3].sum() >= 110 and x + 1 < W and a[y, x + 1, 3] == 0 and not ph[y, x + 1] and ph[y, x + 1:x + 4].any():
+            a[y, x, :3] = 0
+    lab, sz = comps((a[..., 3] > 0) & ~ins) if clean else (None, [0])
+    for k in range(1, len(sz)):
+        if sz[k] < 10 and left[lab == k].all():
+            a[lab == k] = 0
+
+
 def span(m):
     """Cells between a mask's first and last cell in each row: the helmet's inside."""
     r = np.zeros_like(m)
@@ -383,6 +404,9 @@ for X, sx in (('', 'm'), ('F', 'f')):
             nk[m] = S[r, st, 't'][m]; nk[m, 3] = 255
         NECK[r] = nk
         REPORT.append(f'{sx} {r}: head {int(head.sum())} (core {int(core.sum())}), neck {int((nk[..., 3] > 0).sum())} from {[(t[1], t[0]) for t in cand]}')
+    # The skull: the knight's bare head (no tail to it). With a helmet on, hair of any rank that lies in
+    # there beside the helmet is the back of the head showing through it; only a tail may show.
+    SK = grow(HEAD['knight'] | (NECK['knight'][..., 3] > 0), 1)
     for st in SETS:
         # the weapon whole: the piece, then what the knight's whole-set picture shows of it over armor, then the render
         r = 'knight'; B = base[r]; T = S[r, st, 'htw']
@@ -411,6 +435,14 @@ for X, sx in (('', 'm'), ('F', 'f')):
                 Sh, T = S[r, a, 'h'], S[r, a, 'htw']
                 ph = P[a]['h'][..., 3] > 0
                 ins = span(ph)
+                band = SK & ~ph
+                band[np.where(ph.any(1))[0].max() - 8:] = False     # the neck and what hangs under the helmet stay
+                for y in range(band.shape[0]):
+                    xs = np.where(ph[y])[0]
+                    band[y, xs.min() if len(xs) else 0:] = False     # behind the helmet only (the figure faces right)
+                    if not len(xs):
+                        band[y] = False
+                nband = grow(band, 1) & ~band & ~ins
                 cB = B[..., :3]
                 skinB = (cB.sum(-1) > 300) & (cB[..., 0] - cB[..., 2] > 60)
                 # inside the helmet: what its two pictures agree on (the face, the brow where hair went);
@@ -432,19 +464,43 @@ for X, sx in (('', 'm'), ('F', 'f')):
                 for k in range(1, len(sz)):
                     m = lab == k
                     if (m & k0).sum() >= 25 and (m & k0).sum() * 2 >= sz[k]:
-                        # whole but for a part the pictures take away in one piece (hair up the helmet's side):
-                        # what they keep, and the lock's cells within three of it (gaps, strand ends)
-                        g = m & k0
-                        for _ in range(3):
-                            g = grow8(g) & m
-                        outside |= g & (HEAD[r] | k0)   # cells read off the armor pictures only as those show them
+                        # the lock as the helmet-only picture shows it: nothing of what that picture clears
+                        # to ground (the band beside a narrow helmet: an ear and the back of the head would
+                        # come back with the armor on), and its own colors where it redraws a cell
+                        outside |= m & (same(Sh, B) | ~isg(Sh, r)) & (HEAD[r] | k0)   # its own dark lines are near the ground's navy: kept where unchanged
                     else:
                         STAT['crumbs'] += int((m & k0).sum())
+                outside &= ~band
                 kept = agree | bare | (outside & HEAD[r])
-                col = Sh.copy(); col[bare | outside] = B[bare | outside]
+                col = Sh.copy(); col[bare] = B[bare]
+                col[kept & nband & (col[..., :3].sum(-1) >= 110), :3] = 0     # the tail's cut side gets its line
+                # The tail, cut off the skull, would hang in the air beside the helmet: it slides in behind
+                # it (the helmet lies over it) by the gap most of its rows have, so it comes out from under
+                # the helmet as a tail does.
+                loose = (kept | outside) & ~ins      # outside: with the strands read off the armor pictures
+                lab, sz = comps(loose)
+                TL = np.isin(lab, [k for k in np.unique(lab[loose & nband]) if k])
+                TL = np.isin(lab, [k for k in np.unique(lab[loose & grow(TL, 4)]) if k])   # and its loose strand ends
+                gaps = []
+                for y in np.where(ph.any(1))[0]:
+                    x0 = np.where(ph[y])[0].min()
+                    TL[y, x0:] = False
+                    t = np.where(TL[y])[0]
+                    if band[y].any() and len(t) and x0 - t.max() - 1 <= 12:
+                        gaps.append(x0 - t.max() - 1)
+                dx = int(np.percentile(gaps, 85)) if gaps else 0
+                left = np.zeros_like(ph)                 # behind the helmet: left of it, row by row
+                x0s = [np.where(ph[y])[0].min() for y in np.where(ph.any(1))[0]]
+                left[:, :min(x0s)] = True
+                for y, x0 in zip(np.where(ph.any(1))[0], x0s):
+                    left[y, :x0] = True
+                if dx:
+                    # every loose strand back there goes with it (none stays behind as a crumb)
+                    TL = np.isin(lab, [k for k in np.unique(lab[loose & left]) if k]) & left
             hd = NECK[r].copy()
             if a is not None:
                 hd[~ins & ~outside] = 0
+                hd[band] = 0
                 hd[ins & ~seenT] = 0      # nor a neck its whole-set picture shows as ground (an ear beside a narrow helmet)
                 # inside the helmet, where neither head nor neck is known, the whole-set picture is the person
                 m = ins & ~ph & ~kept & (hd[..., 3] == 0) & ~(P[a]['t'][..., 3] > 0) & ~isg(T, r) & ~((GW[a][..., 3] > 0) & same(T, GW[a]))
@@ -492,6 +548,7 @@ for X, sx in (('', 'm'), ('F', 'f')):
                               if 0 <= y + dy < 131 and 0 <= x + dx < 120 and vis[y + dy, x + dx]]
                         hd[y, x, :3] = np.median(nb, 0); hd[y, x, 3] = 255
                     vis = hd[..., 3] > 0
+                slide(hd, TL, dx, ins, ph, left)
             # without armor: the figure in its own clothes (with that helmet on), the ground see-through
             F = B if a is None else Sh
             fg = ~ground(F) & ~(isg(F, r) & ~same(F, B))
@@ -499,7 +556,27 @@ for X, sx in (('', 'm'), ('F', 'f')):
                 # its own weapon is not in the helmet-only picture, but the hair a helmet clears may leave
                 # ground the flood does not reach (a pocket by the helmet): cleared cells are ground
                 fg &= ~(G[r] & isg(F, r))
+                fg &= ~band
             out = rgba(F, fg)
+            if a is not None:
+                out[fg & nband & ~ph & (out[..., :3].sum(-1) >= 110), :3] = 0
+                if dx:
+                    was = out[..., 3] > 0
+                    slide(out, TL, dx, ins, ph, left)
+                    # where the tail lay on the clothes it leaves them bare: those cells take the clothes' color
+                    # from the cells around (a cell with two clothes cells beside it, three rounds)
+                    for _ in range(3):
+                        cl = (out[..., 3] > 0) & ~HEAD[r] & ~ph
+                        cnt = np.zeros(cl.shape, int)
+                        cnt[1:] += cl[:-1]; cnt[:-1] += cl[1:]; cnt[:, 1:] += cl[:, :-1]; cnt[:, :-1] += cl[:, 1:]
+                        for y, x in zip(*np.where(was & TL & (out[..., 3] == 0) & (cnt >= 2))):
+                            nb = [out[y + dy, x + dx_, :3] for dy, dx_ in ((0, 1), (0, -1), (1, 0), (-1, 0))
+                                  if 0 <= y + dy < 131 and 0 <= x + dx_ < 120 and cl[y + dy, x + dx_]]
+                            out[y, x, :3] = np.median(nb, 0); out[y, x, 3] = 255
+                    lab2, sz2 = comps((out[..., 3] > 0) & ~ph)      # and no crumb of a few cells stays back there
+                    for k in range(1, len(sz2)):
+                        if sz2[k] < 6 and left[lab2 == k].all():
+                            out[lab2 == k] = 0
             if a is not None:
                 # the helmet itself is the one piece (the same at every rank): a dark helmet (lava) is
                 # near the ground's navy, so the flood would else punch holes through the rank's own drawing
@@ -508,7 +585,11 @@ for X, sx in (('', 'm'), ('F', 'f')):
             save(out, f'fg-{sx}-{r}-{a or "x"}')
             n += 1
             save(hd, f'hd-{sx}-{r}-{a or "x"}')
-            save(rgba(col, kept & OVER[r]), f'ho-{sx}-{r}-{a or "x"}')
+            ho = rgba(col, kept & OVER[r])
+            if a is not None:
+                slide(ho, TL, dx, ins, ph, left, clean=False)
+                ho[hd[..., 3] == 0] = 0      # nothing over the armor that the head layer dropped
+            save(ho, f'ho-{sx}-{r}-{a or "x"}')
             n += 2
 print(n, 'layers;', STAT)
 print('\n'.join(REPORT))
