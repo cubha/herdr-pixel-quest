@@ -1,0 +1,8 @@
+Generate an image. The attached picture is tiny chibi pixel art from my own game, enlarged so that every big square is ONE pixel. The SAME finished character is shown twice on a flat dark navy background: left and right are identical copies.
+Task: EDIT ONLY THE RIGHT COPY. Do not change the left copy at all.
+In the right copy, the head, hair, face, neck, shoulders and chest must stay PIXEL-FOR-PIXEL IDENTICAL: same position, same direction, same squares. Do NOT turn, tilt, redraw or resize the head or the upper body. Change only these parts:
+- ARMS: both arms reach forward to the right in front of the body and hold a simple wooden fishing rod with both hands, one hand above the other. The rod is brown, one square thick, points up and to the right at about 35 degrees and is about 34 squares long. NO fishing line, NO float.
+- LEGS: the character now sits on the edge of a ledge. The thighs go forward to the right and the lower legs hang straight down with the boots dangling. Do NOT draw the ledge, water or ground.
+- CAPE (only if the character wears one): it hangs down the back and spreads flat on the ground behind the hips, level with the bottom of the seat.
+Same square size, same colours, same flat tones, a dark outline exactly one square thick. No blend colours, no blur, no anti-aliasing.
+Keep the lower right corner empty. No text, no frame, no logo. Pixel art, NOT a photo, NOT 3D.

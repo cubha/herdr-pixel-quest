@@ -1,0 +1,6 @@
+Generate an image. The attached picture is tiny chibi pixel art from my own game, enlarged so that every big square is ONE pixel. Two finished drawings of the same character on a flat dark navy background: standing on the left, and sitting with a wooden fishing rod on the right.
+Task: REMOVE ONLY THE FISHING ROD from the right character. Keep everything else pixel-for-pixel identical.
+- Erase the whole brown rod: the long part above his hands becomes flat dark navy background, and the short part below his hands is erased too.
+- Where the rod crossed his body, hands, sleeve, belt and trousers, redraw what was hidden behind it in the same flat colours, so the clothes and both hands are complete. His two hands stay in the same place as loose fists, one above the other in front of his body, as if they could hold a rod.
+- Do not change his head, hair, face, shirt, strap, legs, boots, size or position. Do not change the left character at all. Same square size, same background, a dark outline one square thick.
+- Hard edges, no blur, no anti-aliasing. Keep the lower right corner empty. No text, no frame, no logo.
