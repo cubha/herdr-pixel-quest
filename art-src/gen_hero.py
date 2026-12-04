@@ -235,6 +235,20 @@ def vote(samples, need):
     return out, ok
 
 
+FUR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hero-fur')
+
+
+def furred(p, sx, st, sl):
+    """A piece with its fur on: hero-fur/fur-<m|f>-<set>-<t|h>.png, the cells Gemini added to the knight's
+    picture (white fur collar and trim, as the set's mockup has them). Laid on at the very end: the
+    piece that everything else is worked out from stays the bare one."""
+    f = os.path.join(FUR, f'fur-{sx}-{st}-{sl}.png')
+    if not os.path.exists(f):
+        return p
+    q = p.copy(); g = ld(f); q[g[..., 3] > 0] = g[g[..., 3] > 0]
+    return q
+
+
 def rgba(c, m):
     o = np.zeros(m.shape + (4,), int)
     o[m, :3] = c[m][:, :3]; o[m, 3] = 255
@@ -424,7 +438,7 @@ for X, sx in (('', 'm'), ('F', 'f')):
         # only where the confirmed pictures show the weapon, for telling it from the person below.
         reg = np.zeros_like(B); over(reg, cut(T, d & wr)); over(reg, P[st]['w'])
         GW[st] = reg
-        save(gw, f'gw-{sx}-{st}'); save(P[st]['t'], f'ga-{sx}-{st}'); save(P[st]['h'], f'gh-{sx}-{st}')
+        save(gw, f'gw-{sx}-{st}'); save(furred(P[st]['t'], sx, st, 't'), f'ga-{sx}-{st}'); save(furred(P[st]['h'], sx, st, 'h'), f'gh-{sx}-{st}')
         n += 3
     for r in RANKS:
         B = base[r]
@@ -582,6 +596,7 @@ for X, sx in (('', 'm'), ('F', 'f')):
                 # near the ground's navy, so the flood would else punch holes through the rank's own drawing
                 hm = P[a]['h'][..., 3] > 0
                 out[hm] = P[a]['h'][hm]
+                out = furred(out, sx, a, 'h')
             save(out, f'fg-{sx}-{r}-{a or "x"}')
             n += 1
             save(hd, f'hd-{sx}-{r}-{a or "x"}')
