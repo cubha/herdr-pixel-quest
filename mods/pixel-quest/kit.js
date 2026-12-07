@@ -69,7 +69,8 @@ const LIGHT = {
 };
 
 /** Art with a daylight version (`<name>-slate.png`) used in the light look. */
-const LIGHT_ART = new Set(["floor", "strip", "sill"]);
+// zz4: the pet's Zzz in the light look's muted ink (the pale one does not show on pale stone).
+const LIGHT_ART = new Set(["floor", "strip", "sill", "zz4"]);
 /** Art each zone draws its own way (`zone/<zone>/<name>.png`, art-src/gen_zones.py). */
 const ZONE_ART = new Set(["floor", "strip", "sill", "knob-gold", "emblem", "wordmark", "orn-l", "orn-r", "chain", "torch", "torch-glow", "sconce", "sconce-b", "sconce-halo"]);
 /** ... of which the sanctum draws these per stage (`zone/astralN/<name>.png`, art-src/gen_astral.py). */

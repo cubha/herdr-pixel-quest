@@ -299,12 +299,22 @@ export function petStage(key, own) {
 // The spirit's pictures have sizes of their own (art-src/gen_star.py): asleep its cape spreads
 // on the ground, and the third stage carries ribbons of light.
 const STAR_SIZE = { "1-a": [24, 20], "1-s": [32, 22], "2-a": [28, 24], "2-s": [36, 28], "3-a": [40, 28], "3-s": [42, 36] };
+// The redrawn lines (art-src/gen_evo.py) have sizes of their own too, and file names of their
+// own (pet2-...): Herdr keeps a picture by its path, so a new picture needs a new name.
+const EVO_SIZE = {
+  "mushroom-2-a": [28, 28], "mushroom-2-s": [28, 24], "mushroom-3-a": [34, 34], "mushroom-3-s": [40, 32],
+  "bat-2-a": [28, 28], "bat-2-s": [28, 24], "bat-3-a": [40, 40], "bat-3-s": [40, 36],
+  "goldslime-2-a": [28, 32], "goldslime-2-s": [28, 28], "goldslime-3-a": [44, 40], "goldslime-3-s": [64, 32],
+  "dragon-1-a": [24, 24], "dragon-1-s": [24, 20], "dragon-2-a": [28, 26], "dragon-2-s": [28, 22], "dragon-3-a": [38, 28], "dragon-3-s": [38, 24],
+};
 /** The picture for a pet: its stage, crouched (asleep, drained) or up, facing right. */
 export function petArt(key, own, crouch, right) {
-  const s = petStage(key, own), kind = crouch ? "s" : "a";
-  const [w, h] = key === PETS_STAR.key ? STAR_SIZE[`${s}-${kind}`] : SIZE[s];
-  return { name: `pet-${key}-${s}-${kind}${right ? "-r" : ""}`, w, h };
+  const s = petStage(key, own), id = `${key}-${s}-${crouch ? "s" : "a"}`;
+  const [w, h] = key === PETS_STAR.key ? STAR_SIZE[id.slice(key.length + 1)] : EVO_SIZE[id] ?? SIZE[s];
+  return { name: `${EVO_SIZE[id] ? "pet2" : "pet"}-${id}${right ? "-r" : ""}`, w, h };
 }
+/** A pet's picture at a stage (1-3), up, whatever its own stage is (the pet tab's stage view). */
+export const petArtAt = (key, stage) => petArt(key, key === PETS_STAR.key ? { up: stage - 1 } : { bond: stage >= 3 ? GROW[1] : stage === 2 ? GROW[0] : 0 }, false, false);
 
 /** One mood at a time: waiting > a quest just done > drained > working > rest. */
 // The speech bubble over the pet: it speaks up by itself, as things stand. A new wait for

@@ -192,7 +192,15 @@ test("growth stages at 50 and 200 bond, and the art for each look", () => {
   assert.deepEqual([0, 49, 50, 199, 200, 999].map(E.stageOf), [1, 1, 2, 2, 3, 3]);
   assert.deepEqual(E.petArt("slime", 0, false, false), { name: "pet-slime-1-a", w: 24, h: 20 });
   assert.deepEqual(E.petArt("cat", 60, true, true), { name: "pet-cat-2-s-r", w: 28, h: 24 });
-  assert.deepEqual(E.petArt("dragon", 300, false, true), { name: "pet-dragon-3-a-r", w: 32, h: 28 });
+  assert.deepEqual(E.petArt("dragon", 300, false, true), { name: "pet2-dragon-3-a-r", w: 38, h: 28 });
+  assert.deepEqual(E.petArt("dragon", 0, true, false), { name: "pet2-dragon-1-s", w: 24, h: 20 });
+  assert.deepEqual(E.petArt("slime", 300, false, true), { name: "pet-slime-3-a-r", w: 32, h: 28 });
+  // the redrawn lines: names and sizes of their own
+  assert.deepEqual(E.petArt("bat", 300, false, true), { name: "pet2-bat-3-a-r", w: 40, h: 40 });
+  assert.deepEqual(E.petArt("goldslime", 60, true, false), { name: "pet2-goldslime-2-s", w: 28, h: 28 });
+  assert.deepEqual(E.petArt("mushroom", 0, false, false), { name: "pet-mushroom-1-a", w: 24, h: 20 });
+  assert.deepEqual(E.petArtAt("star", 3), { name: "pet-star-3-a", w: 40, h: 28 });
+  assert.deepEqual(E.petArtAt("slime", 2), { name: "pet-slime-2-a", w: 28, h: 24 });
 });
 
 test("the pet's mood: waiting beats a finished quest beats drained beats working beats rest", () => {
@@ -324,4 +332,21 @@ test("josa: the particle by the last syllable's final consonant (not Korean: as 
   assert.equal(E.josa("왕좌의 방", "은/는"), "왕좌의 방은");
   assert.equal(E.josa("build-box", "은/는"), "build-box은");
   assert.equal(E.josa("모험", "이/가"), "모험이");
+});
+
+test("every pet picture is there, at the size the code draws it", async () => {
+  const { existsSync, readFileSync } = await import("node:fs");
+  const art = new URL("../mods/pixel-quest/art/", import.meta.url);
+  const size = (f) => { const b = readFileSync(new URL(f, art)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  for (const p of [...E.PETS, E.PETS_STAR]) for (const stage of [1, 2, 3]) {
+    const own = p.key === "star" ? { up: stage - 1 } : { bond: [0, 50, 200][stage - 1] };
+    for (const crouch of [false, true]) for (const right of [false, true]) {
+      const a = E.petArt(p.key, own, crouch, right);
+      assert.ok(existsSync(new URL(`${a.name}.png`, art)), `missing ${a.name}`);
+      assert.deepEqual(size(`${a.name}.png`), [a.w, a.h], a.name);
+    }
+    // the pet tab's stage view: twice the size, and its flat shape for a stage not reached
+    const a = E.petArtAt(p.key, stage);
+    for (const k of ["x2", "q2"]) assert.deepEqual(size(`${a.name}-${k}.png`), [a.w * 2, a.h * 2], `${a.name}-${k}`);
+  }
 });

@@ -27,7 +27,7 @@ import { div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { props, closeOverlay } from "herdr";
 import { P, unit, root, pic, frame, plaque, small, button, eco, setEco, coin, announce, best, hero, heroPortrait, gearIcon, gearSlot, HERO_BG, lvInfo, zoneNow, reb, shard, expText, doReborn, framePic, noteIcon } from "../kit.js";
-import { PETS, PETS_STAR, PET_UP, GROW, buy, choose, howTo, fmt, petArt, petStage, stageOf, buyZone, ZONE_PRICE, upgradePet, short } from "../economy.js";
+import { PETS, PETS_STAR, PET_UP, GROW, buy, choose, howTo, fmt, petArt, petArtAt, petOf, petStage, buyZone, ZONE_PRICE, upgradePet, short } from "../economy.js";
 import { MAX_STARS, REBORN_SHARDS, FRAME_COST, mult, canReborn, hasFrame, buyFrame, overLeft } from "../reborn.js";
 import { soundBy, soundOpen, buySound } from "../sounds.js";
 import { zoneBy } from "../zones.js";
@@ -36,6 +36,7 @@ import { LOOT, RAR_KO, RAR_COLOR, readLoot, foundIn, dexCount, titleNow, itemOf,
 
 const OWN = "#7fd66b";     // "보유" on bronze
 const PIECE = "#3a2416";   // a piece's cell (bag, shop)
+const STAR = "#bff5ea";    // the star shop's names
 
 export default class Character {
   init() {
@@ -46,6 +47,7 @@ export default class Character {
     this.hint = null;
     this.info = null;   // the piece under the pointer: { set, slot, on (worn) }
     this.sel = null;    // the pet / zone tab's pick: { k: "pet", key } | { k: "zone", key }
+    this.view = 1;      // the picked pet's stage on show (1-3): its arrows browse the line
     this.picks = { h: null, t: null, w: null };   // the gear tab's picks, a set per slot
     this.zoom = null;   // the big portrait: "bag" (as worn) | "shop" (the picks tried on)
     this.lootSel = null; // the loot tab's item (id) on the strip
@@ -210,13 +212,43 @@ export default class Character {
     const x = this.sel, e = eco();
     if (!x) return null;
     if (x.k === "pet") {
-      const p = PETS.find((q) => q.key === x.key), own = e.pets[p.key];
-      const bond = own?.bond ?? 0, st = stageOf(bond);
-      return { name: p.name, color: P.gt, pet: p, along: e.pet === p.key, price: p.price, own: Boolean(own), lock: !own && !p.price, why: howTo(p),
-        sub: own ? `친밀도 ${bond} · ${st}단계${st < 3 ? ` (다음까지 ${GROW[st - 1] - bond})` : ""}` : "펫 · 상태 줄에 데리고 다닙니다" };
+      // The spirit sells here and in the star tab (as the sanctum set does in two tabs); it is
+      // shut before the first rebirth.
+      const p = petOf(x.key), own = e.pets[p.key], star = p.key === PETS_STAR.key, shut = star && !own && !(reb().stars > 0);
+      return { name: p.name, color: star ? STAR : P.gt, pet: p, star, cur: own ? petStage(p.key, own) : 0, bond: own?.bond ?? 0, along: e.pet === p.key,
+        price: p.price, cost: star ? { shard: p.shard, gold: p.price } : null, own: Boolean(own), lock: (!own && !p.price) || shut,
+        why: shut ? "첫 환생 뒤에 열립니다" : `얻는 방법: ${howTo(p)}` };
     }
     return { name: zoneBy(x.key)?.name ?? x.key, color: SET_COLOR[x.key] ?? P.gt, sub: `구역 · 열면 ${zoneBy(x.key)?.name ?? ""} 세트 장비를 구매할 수 있습니다`,
       price: ZONE_PRICE[x.key], own: e.zones.includes(x.key), lock: false };
+  }
+
+  // The picked pet's picture: one stage of its line, twice the size, arrows to the stages
+  // beside it. A stage not reached yet shows as a flat shape (a medal pet: every stage until
+  // it is earned; a shop pet shows its first stage, what is for sale).
+  petView(u, x) {
+    const v = Math.max(1, Math.min(3, this.view)), a = petArtAt(x.pet.key, v);
+    const hid = x.own ? v > x.cur : (!x.pet.price || v > 1);
+    const rel = !x.own ? (hid ? ["미확인", P.dim] : null) : v === x.cur ? ["현재", OWN] : v < x.cur ? ["지난 모습", P.dim] : ["미확인", P.dim];
+    const arrow = (d) => {
+      const off = v + d < 1 || v + d > 3;
+      return div().id(`ch-pet-${d < 0 ? "prev" : "next"}`).absolute().top(u(56)).when(d < 0, (el) => el.left(u(3))).when(d > 0, (el) => el.right(u(3)))
+        .w(u(16)).h(u(22)).flex().items_center().justify_center().bg(off ? P.raised : P.b1).border(u(1)).border_color(P.g2)
+        .when(off, (el) => el.opacity(0.3))
+        .when(!off, (el) => el.cursor_pointer().hover((st) => st.bg(P.b2)).tooltip(d < 0 ? "이전 단계" : "다음 단계")
+          .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+          .on_click((_e, cx) => { cx.stop_propagation(); this.view = v + d; cx.notify(); }))
+        .child(svg(`mods/pixel-quest/icons/chevron-${d < 0 ? "left" : "right"}.svg`).size(u(12)).text_color(P.g3));
+    };
+    return div().flex_none().relative().border(u(2)).border_color(P.ink)
+      .child(div().border(u(1)).border_color(P.g2).child(div().w(u(PORTRAIT[0])).h(u(PORTRAIT[1])).bg(HERO_BG).flex().items_center().justify_center()
+        .child(pic(u, `${a.name}-${hid ? "q2" : "x2"}`, a.w * 2, a.h * 2))))
+      .child(h_flex().absolute().top(u(4)).left(0).right(0).justify_center().items_center().gap(u(4))
+        .child(small(u, `${v}단계`, P.g3))
+        .when(Boolean(rel), (el) => el.child(div().px(u(3)).border(u(1)).border_color(rel[1]).child(small(u, rel[0], rel[1])))))
+      .child(h_flex().absolute().bottom(u(5)).left(0).right(0).justify_center().gap(u(4)).children([1, 2, 3].map((i) =>
+        div().w(u(6)).h(u(6)).border(u(1)).border_color(i === v ? P.g3 : P.g2).when(i === v, (el) => el.bg(P.g3)).when(i !== v && i <= x.cur, (el) => el.bg(P.g1)))))
+      .child(arrow(-1)).child(arrow(1));
   }
 
   buySelected(cx) {
@@ -226,7 +258,8 @@ export default class Character {
     if (x.k === "pet") { r = buy(eco(), x.key, { now: new Date(), best: best() }); if (r.ok) announce(r.got); }
     else r = buyZone(eco(), x.key);
     if (r.ok) setEco(r.eco);
-    this.hint = r.msg;
+    // The spirit's "[데려가기]를 누르면..." does not fit beside this tab's buttons; the button is in sight.
+    this.hint = r.ok && x.k === "pet" && petOf(x.key).shard ? r.msg.split(". ")[0] : r.msg;
     cx.notify();
   }
 
@@ -250,12 +283,15 @@ export default class Character {
           }));
       }));
     } else if (this.sub === "pet") {
-      list = h_flex().id("ch-pet-list").flex_1().min_h(0).flex_wrap().content_start().gap(u(4)).overflow_y_scrollbar().children(PETS.map((p) => {
-        const own = e.pets[p.key], on = s?.k === "pet" && s.key === p.key, along = e.pet === p.key;
+      list = h_flex().id("ch-pet-list").flex_1().min_h(0).flex_wrap().content_start().gap(u(4)).overflow_y_scrollbar().children([...PETS, PETS_STAR].map((p) => {
+        const own = e.pets[p.key], on = s?.k === "pet" && s.key === p.key, along = e.pet === p.key, star = p.key === PETS_STAR.key;
+        const shut = star && !own && !(reb().stars > 0), lock = (!own && !p.price) || shut;
         const art = own ? petArt(p.key, own, false, false) : p.price ? petArt(p.key, 0, false, false) : { name: `pet-${p.key}-1-s-x`, w: 24, h: 20 };
-        const tag = !own && !p.price ? small(u, "훈장", P.dim) : this.tag(u, Boolean(own), false, e.gold < p.price, p.price, along ? "동행" : "보유");
-        return this.pick(u, `ch-pick-pet-${p.key}`, on, { own: Boolean(own), lock: !own && !p.price }, pic(u, art.name, art.w, art.h), tag,
-          (cx) => { this.sel = { k: "pet", key: p.key }; this.hint = null; cx.notify(); });
+        const tag = shut ? small(u, "잠김", P.dim) : !own && !p.price ? small(u, "훈장", P.dim)
+          : star && !own ? h_flex().gap(u(2)).items_center().child(shard(u)).child(small(u, String(p.shard), short(e, { shard: p.shard, gold: p.price }) ? P.poor : P.onb))
+          : this.tag(u, Boolean(own), false, e.gold < p.price, p.price, along ? "동행" : "보유");
+        return this.pick(u, `ch-pick-pet-${p.key}`, on, { own: Boolean(own), lock }, pic(u, art.name, art.w, art.h), tag,
+          (cx) => { this.sel = { k: "pet", key: p.key }; this.view = own ? petStage(p.key, own) : 1; this.hint = null; cx.notify(); });
       }));
     } else {
       list = h_flex().id("ch-zone-list").flex_1().min_h(0).flex_wrap().content_start().gap(u(4)).children(Object.entries(ZONE_PRICE).map(([key, p]) => {
@@ -270,29 +306,36 @@ export default class Character {
       .child(div().w(u(PORTRAIT[0])).h(u(PORTRAIT[1])).bg(HERO_BG).flex().items_center().justify_center().child(child)));
     let view;
     if (s?.k === "pet") {
-      const own = e.pets[s.key];
-      const art = own ? petArt(s.key, own, false, false) : x.pet.price ? petArt(s.key, 0, false, false) : { name: `pet-${s.key}-1-s-x`, w: 24, h: 20 };
-      view = box(div().when(!own && !x.pet.price, (el) => el.opacity(0.4)).child(pic(u, art.name, art.w, art.h)));
+      view = this.petView(u, x);
     } else if (s?.k === "zone") view = box(pic(u, `zone/${s.key}/emblem`, 24, 28));
     else view = heroPortrait(u, h);
     const line = (el) => h_flex().w_full().justify_center().min_w(0).child(el);
     let detail = v_flex().flex_1().min_w(0).gap(u(4)).items_center().child(view);
     if (!x) detail = detail.child(line(small(u, "아이템을 누르면 여기에", P.dim))).child(line(small(u, "정보와 가격이 보입니다", P.dim)));
     else {
-      const poor = !x.own && !x.lock && e.gold < x.price;
-      const state = x.lock ? small(u, `${x.pet ? "얻는 방법" : "여는 조건"}: ${x.why}`, P.dim)
+      const miss = x.cost ? short(e, x.cost) : null;   // the spirit: shards and gold
+      const poor = !x.own && !x.lock && (x.cost ? Boolean(miss) : e.gold < x.price);
+      const state = x.lock ? small(u, x.pet ? x.why : `여는 조건: ${x.why}`, P.dim)
         : x.own ? small(u, x.pet ? (x.along ? "동행 중" : "보유 중") : s.k === "zone" ? "열려 있습니다" : "보유 중", OWN)
+        : x.cost ? h_flex().gap(u(3)).items_center().child(shard(u)).child(small(u, `별조각 ${x.cost.shard}개 · ${fmt(x.cost.gold)} G`, poor ? P.poor : P.gt))
         : h_flex().gap(u(3)).items_center().child(coin(u)).child(small(u, `${fmt(x.price)} G${poor ? ` · ${fmt(x.price - e.gold)} G 부족` : ""}`, poor ? P.poor : P.gt));
       const off = x.lock || poor || (x.own && !(x.pet && !x.along));
       const label = x.lock ? "잠김" : x.own ? (x.pet ? (x.along ? "동행 중" : "데려가기") : s.k === "zone" ? "열림" : "보유") : "구매";
       const go = (_e, cx) => {
         if (x.pet && x.own) { const r = choose(eco(), x.pet.key); if (r.ok) setEco(r.eco); this.hint = r.msg; cx.notify(); return; }
-        if (x.lock) { this.hint = x.pet ? `얻는 방법: ${x.why}` : `먼저 구역을 열어야 합니다 · ${x.why}`; cx.notify(); return; }
+        if (x.lock) { this.hint = x.pet ? x.why : `먼저 구역을 열어야 합니다 · ${x.why}`; cx.notify(); return; }
+        if (miss) { this.hint = `${x.name}: ${miss}`; cx.notify(); return; }
         this.buySelected(cx);
       };
+      // A pet: how the stage on show is reached, then where it stands now.
+      const v = Math.max(1, Math.min(3, this.view));
+      const subs = !x.pet ? [x.sub] : [
+        x.star ? (v === 1 ? "별조각 상점에서 구매" : `별조각 상점에서 ${v - 1}번 승급`) : v === 1 ? "처음 모습" : `친밀도 ${GROW[v - 2]}에 진화${x.own && v > x.cur ? ` (앞으로 ${GROW[v - 2] - x.bond})` : ""}`,
+        ...(x.own ? [x.star ? `지금 ${x.cur}단계 · 승급은 별조각 탭` : `지금 친밀도 ${x.bond} · ${x.cur}단계`] : []),
+      ];
       detail = detail
         .child(line(div().truncate().text_color(x.color).child(x.name)))
-        .child(line(small(u, x.sub, P.muted)))
+        .children(subs.map((t) => line(small(u, t, P.muted))))
         .child(line(state))
         .child(button(u, "ch-buy", small(u, label, off ? P.dim : P.text), go, { pad: [1, 12] }).when(off, (el) => el.opacity(0.55)));
     }
@@ -307,7 +350,6 @@ export default class Character {
     const say = (r, cx) => { if (r.ok) setEco(r.eco); this.hint = r.msg; cx.notify(); };
     const box = (child) => div().flex_none().border(u(2)).border_color(P.ink).child(div().border(u(1)).border_color(P.g2)
       .child(div().w(u(PORTRAIT[0])).h(u(PORTRAIT[1])).bg(HERO_BG).flex().items_center().justify_center().child(child)));
-    const STAR = "#bff5ea";
     const items = [];
     // the moon cape spirit: bought, then upgraded twice
     const pet = PETS_STAR, own = e.pets[pet.key], st = own ? petStage(pet.key, own) : 1, maxed = st > PET_UP.length;
@@ -393,7 +435,7 @@ export default class Character {
 
   shopFrame(u, e, sub, list, detail) {
     return v_flex().flex_1().min_h(0).gap(u(6))
-      .child(h_flex().gap(u(4)).items_center().child(sub("gear", "장비")).child(sub("pet", `펫 ${PETS.filter((p) => e.pets[p.key]).length} / ${PETS.length}`)).child(sub("zone", "구역")).child(sub("star", "별조각"))
+      .child(h_flex().gap(u(4)).items_center().child(sub("gear", "장비")).child(sub("pet", `펫 ${[...PETS, PETS_STAR].filter((p) => e.pets[p.key]).length} / ${PETS.length + 1}`)).child(sub("zone", "구역")).child(sub("star", "별조각"))
         .when(this.sub === "gear", (el) => el.child(div().flex_1()).child(small(u, `고른 부위 ${SLOTS.filter((l) => this.picks[l]).length} / 3`, P.muted))))
       .child(h_flex().flex_1().min_h(0).gap(u(8)).items_start()
         .child(v_flex().w(u(256)).flex_none().h_full().min_h(0).child(list))

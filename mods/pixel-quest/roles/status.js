@@ -396,26 +396,40 @@ export default class Status {
     const crouch = mood === "sleep" || mood === "tired";
     const art = E.petArt(key, e.pets[key] ?? 0, crouch, this.pet.right);
     // The pet stands in line with the plates; its box reaches up over the sill and the spacer
-    // (the tall status block draws them), so the marks stand above its head as in the
-    // mockup: Z at the top right, "!" and the battery centred over it.
+    // (the tall status block draws them). Its mark stands to its right: a mark over the head
+    // covered a tall pet's crown or claws. "!" and the battery sit in a bubble, its tail
+    // towards the pet; Zzz floats bare. The low bar has no room for the frame: the mark alone.
     const up = this.tall ? 18 : 0;
     const H = 26 + up;   // the bar's height inside its top edge, plus the room above
-    const markW = mood === "tired" ? 36 : mood === "sleep" ? art.w + 4 : art.w;
-    const boxW = Math.max(art.w, markW);
+    // bare: [picture, its size]; in: [frame, its size, picture, its size, its place in the frame]
+    const ALL = {
+      tired: { bare: ["batt-shell", 36, 24], in: ["say-wide", 54, 36, "batt-shell", 36, 24, 12, 6], over: "batt-bolt" },
+      alert: { bare: ["bang", 10, 16], in: ["say-tall", 28, 36, "bang-big", 4, 20, 15, 8] },
+      sleep: { bare: ["zz4", 22, 16] },
+    }[mood];
+    // A narrow window leaves the lane little room: a lane that cannot hold the pet shows none
+    // (it stood over the plates), one that holds the pet but not its mark shows the pet alone.
+    if (this.laneW < u(art.w)) { this.speech = null; return lane; }
+    const framed = ALL?.in && this.tall;
+    const [fw, fh] = !ALL ? [0, 0] : framed ? [ALL.in[1], ALL.in[2]] : [ALL.bare[1], ALL.bare[2]];
+    const MARK = ALL && this.laneW >= u(art.w + 2 + fw) ? ALL : null;
+    const boxW = art.w + (MARK ? 2 + fw : 0);
     // Its feet on the plates' bottom edge (the 20px plates sit 3px above the bar's floor), as
     // the mockup has it.
-    const px = Math.round((boxW - art.w) / 2), top = H - 3 - art.h, mid = Math.round(boxW / 2);
+    const px = 0, top = H - 3 - art.h;
     let img = pic(u, art.name, art.w, art.h).absolute().top(u(top)).left(u(px));
     if (mood === "hop") img = img.loop("top", { from: u(top - 6), to: u(top), period: 360 });
     else if (mood === "alert") img = img.loop("left", { from: u(px - 2), to: u(px + 2), period: 180 });
     else if (mood === "tired") img = img.loop("top", { from: u(top - 1), to: u(top), period: 1200 });
     let mark = null;
-    if (mood === "sleep") mark = pic(u, "zz", 10, 8).absolute().left(u(px + art.w - 6)).top(u(Math.max(0, top - 6))).loop("opacity", { from: 0.25, to: 1, period: 1100 });
-    else if (mood === "alert") mark = pic(u, "bang", 10, 16).absolute().left(u(mid - 5)).top(u(Math.max(0, top - 18))).loop("opacity", { from: 0.4, to: 1, period: 500 });
-    else if (mood === "tired") {
-      mark = div().absolute().left(u(mid - 18)).top(u(Math.max(0, top - 30))).w(u(36)).h(u(24))
-        .child(pic(u, "batt-shell", 36, 24).absolute().top(0).left(0))
-        .child(pic(u, "batt-bolt", 36, 24).absolute().top(0).left(0).loop("opacity", { from: 0, to: 1, period: 1000 }));
+    if (MARK) {
+      const [name, mw, mh, mx, my] = framed ? MARK.in.slice(3) : [...MARK.bare, 0, 0];
+      const blink = { sleep: { from: 0.25, to: 1, period: 1100 }, alert: { from: 0.4, to: 1, period: 500 }, tired: { from: 0, to: 1, period: 1000 } }[mood];
+      const at = (n) => pic(u, n, mw, mh).absolute().left(u(mx)).top(u(my));
+      // Level with the pet's head, and never below its feet or above the box.
+      mark = div().absolute().left(u(art.w + 2)).top(u(Math.max(0, Math.min(H - 3 - fh, top - 2)))).w(u(fw)).h(u(fh))
+        .when(Boolean(framed), (el) => el.child(pic(u, MARK.in[0], fw, fh).absolute().top(0).left(0)));
+      mark = MARK.over ? mark.child(at(name)).child(at(MARK.over).loop("opacity", blink)) : mark.child(at(name).loop("opacity", blink));
     }
     const room = Math.max(0, this.laneW - u(boxW));
     const ctx = { now: new Date(), best: best() };
@@ -426,7 +440,7 @@ export default class Status {
     const speaking = this.sayAt && Date.now() - this.sayAt <= E.TALK.show;
     this.speech = speaking ? {
       words: this.sayMood === mood ? say : E.bubble(e, ctx, { mood: this.sayMood, who: waiting ? this.nameOf(waiting) : "", drain: drain ?? { label: "5시간", pct: 80 } }),
-      at: room * this.pet.x, w: u(boxW), room,
+      at: room * this.pet.x, w: u(art.w), room,
     } : null;
     const box = div().id("pet").absolute().top(u(-up)).h(u(H)).w(u(boxW)).left(room * this.pet.x)
       // transition("left") never moved it in Herdr 0.1.15 (measured); a spring with no
@@ -500,7 +514,9 @@ export default class Status {
         .when(Boolean(key), (el) => el.child(div().border(u(2)).border_color(P.b1).bg(P.raised).px(u(4)).child(small(u, key, P.text))))
         .child(small(u, "명령", P.dim)));
     // The bar no longer clips (the pet's marks reach above it), so its bricks clip in a box.
-    const bar = h_flex().on_size_change((sz, cx) => { this.barW = sz.width; if (lookBox({ workW: sz.width })) { this.dirty = true; cx.notify(); } }).w_full().h(u(28)).flex_none().relative().px(u(10)).gap(u(12)).items_center().bg(P.chrome).border_t(u(2)).border_color(P.ink)
+    // Its top edge is a line of its own above it (render's edge): a border would be drawn over
+    // the pet and its mark, which reach up past it.
+    const bar = h_flex().on_size_change((sz, cx) => { this.barW = sz.width; if (lookBox({ workW: sz.width })) { this.dirty = true; cx.notify(); } }).w_full().h(u(26)).flex_none().relative().px(u(10)).gap(u(12)).items_center().bg(P.chrome)
       .child(div().absolute().top(0).left(0).right(0).bottom(0).overflow_hidden().child(texture(u, "strip", 2560, 48)).when(Boolean(veil()), (el) => el.child(veil())))
       .child(left)
       .child(this.petLane(u, list))
@@ -516,6 +532,7 @@ export default class Status {
       .when(Boolean(this.tall), (el) => el
         .child(div().h(u(8)).flex_none())
         .child(div().h(u(8)).flex_none().relative().overflow_hidden().bg(P.ink).child(texture(u, "sill", 2560, 8)).when(Boolean(veil()), (x) => x.child(veil()))))
+      .child(div().id("bar-edge").h(u(2)).flex_none().bg(P.ink))
       .child(bar));
   }
 }
