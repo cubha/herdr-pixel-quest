@@ -286,7 +286,7 @@ export default class Character {
       list = h_flex().id("ch-pet-list").flex_1().min_h(0).flex_wrap().content_start().gap(u(4)).overflow_y_scrollbar().children([...PETS, PETS_STAR].map((p) => {
         const own = e.pets[p.key], on = s?.k === "pet" && s.key === p.key, along = e.pet === p.key, star = p.key === PETS_STAR.key;
         const shut = star && !own && !(reb().stars > 0), lock = (!own && !p.price) || shut;
-        const art = own ? petArt(p.key, own, false, false) : p.price ? petArt(p.key, 0, false, false) : { name: `pet-${p.key}-1-s-x`, w: 24, h: 20 };
+        const art = own ? petArt(p.key, own, false, false) : p.price ? petArt(p.key, 0, false, false) : ((a) => ({ ...a, name: `${a.name}-x` }))(petArt(p.key, 0, true, false));
         const tag = shut ? small(u, "잠김", P.dim) : !own && !p.price ? small(u, "훈장", P.dim)
           : star && !own ? h_flex().gap(u(2)).items_center().child(shard(u)).child(small(u, String(p.shard), short(e, { shard: p.shard, gold: p.price }) ? P.poor : P.onb))
           : this.tag(u, Boolean(own), false, e.gold < p.price, p.price, along ? "동행" : "보유");

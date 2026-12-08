@@ -302,10 +302,18 @@ const STAR_SIZE = { "1-a": [24, 20], "1-s": [32, 22], "2-a": [28, 24], "2-s": [3
 // The redrawn lines (art-src/gen_evo.py) have sizes of their own too, and file names of their
 // own (pet2-...): Herdr keeps a picture by its path, so a new picture needs a new name.
 const EVO_SIZE = {
+  "slime-2-a": [28, 30], "slime-2-s": [28, 26], "slime-3-a": [32, 30], "slime-3-s": [32, 26],
   "mushroom-2-a": [28, 28], "mushroom-2-s": [28, 24], "mushroom-3-a": [34, 34], "mushroom-3-s": [40, 32],
-  "bat-2-a": [28, 28], "bat-2-s": [28, 24], "bat-3-a": [40, 40], "bat-3-s": [40, 36],
-  "goldslime-2-a": [28, 32], "goldslime-2-s": [28, 28], "goldslime-3-a": [44, 40], "goldslime-3-s": [64, 32],
-  "dragon-1-a": [24, 24], "dragon-1-s": [24, 20], "dragon-2-a": [28, 26], "dragon-2-s": [28, 22], "dragon-3-a": [38, 28], "dragon-3-s": [38, 24],
+  "bat-1-a": [24, 18], "bat-1-s": [20, 16], "bat-2-a": [28, 28], "bat-2-s": [28, 24], "bat-3-a": [40, 40], "bat-3-s": [40, 36],
+  "cat-2-a": [28, 24], "cat-2-s": [28, 20], "cat-3-a": [32, 28], "cat-3-s": [32, 22],
+  "ghost-2-a": [28, 24], "ghost-2-s": [32, 20], "ghost-3-a": [28, 32], "ghost-3-s": [32, 28],
+  "ember-2-a": [36, 24], "ember-2-s": [42, 20], "ember-3-a": [40, 28], "ember-3-s": [46, 22],
+  "mimic-2-a": [28, 24], "mimic-2-s": [28, 18], "mimic-3-a": [32, 28], "mimic-3-s": [32, 20],
+  "dragon-1-a": [24, 24], "dragon-1-s": [24, 20], "dragon-2-a": [28, 26], "dragon-2-s": [28, 22], "dragon-3-a": [40, 28], "dragon-3-s": [38, 24],
+  "owl-2-a": [28, 28], "owl-2-s": [28, 22], "owl-3-a": [32, 30], "owl-3-s": [32, 24],
+  "rooster-1-a": [26, 20], "rooster-1-s": [24, 16], "rooster-2-a": [28, 26], "rooster-2-s": [28, 22], "rooster-3-a": [36, 32], "rooster-3-s": [36, 26],
+  "goldslime-1-a": [24, 22], "goldslime-1-s": [24, 16], "goldslime-2-a": [28, 32], "goldslime-2-s": [28, 28], "goldslime-3-a": [44, 40], "goldslime-3-s": [64, 32],
+  "crownkit-1-a": [24, 22], "crownkit-1-s": [24, 16], "crownkit-2-a": [28, 26], "crownkit-2-s": [28, 22], "crownkit-3-a": [32, 32], "crownkit-3-s": [32, 26],
 };
 /** The picture for a pet: its stage, crouched (asleep, drained) or up, facing right. */
 export function petArt(key, own, crouch, right) {

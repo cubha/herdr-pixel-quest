@@ -5,6 +5,7 @@ sprites (limbs and baby mushrooms; claws and fangs; a crown, then a cape; the dr
 eggshell, horns, then spikes and fire: all three of its stages), read on their 2 px grid.
 They are copied under names of their own (Herdr keeps a picture by its path):
   pet2-<key>-<stage>-<a|s>[-r].png      the bar's pet, both ways
+  pet2-<key>-1-s-x.png                  stage 1 crouched, all black (a pet not owned yet)
 For every pet and stage, up:
   <name>-x2.png                         twice the size (the stage view's picture)
   <name>-q2.png                         the same, one flat color (a stage not reached yet)
@@ -26,6 +27,8 @@ for f in sorted(glob.glob(os.path.join(HERE, 'evo', '*.png'))):
     im = Image.open(f).convert('RGBA')
     put(im, f'pet2-{key}-{stage}-{kind}.png'); put(im.transpose(Image.FLIP_LEFT_RIGHT), f'pet2-{key}-{stage}-{kind}-r.png')
     sizes[f'{key}-{stage}-{kind}'] = list(im.size)
+    if stage == '1' and kind == 's':
+        x = np.asarray(im).copy(); x[..., :3] = 0; put(Image.fromarray(x), f'pet2-{key}-1-s-x.png')
 for f in sorted(glob.glob(os.path.join(ART, 'pet*-a.png'))):
     n = os.path.basename(f)[:-4]; key, stage = n.split('-')[1:3]
     if n.startswith('pet-') and f'{key}-{stage}-a' in sizes: continue   # the old picture of a redrawn stage

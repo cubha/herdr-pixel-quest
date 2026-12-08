@@ -191,16 +191,17 @@ test("choosing the pet along: only owned ones, or none", () => {
 test("growth stages at 50 and 200 bond, and the art for each look", () => {
   assert.deepEqual([0, 49, 50, 199, 200, 999].map(E.stageOf), [1, 1, 2, 2, 3, 3]);
   assert.deepEqual(E.petArt("slime", 0, false, false), { name: "pet-slime-1-a", w: 24, h: 20 });
-  assert.deepEqual(E.petArt("cat", 60, true, true), { name: "pet-cat-2-s-r", w: 28, h: 24 });
-  assert.deepEqual(E.petArt("dragon", 300, false, true), { name: "pet2-dragon-3-a-r", w: 38, h: 28 });
+  assert.deepEqual(E.petArt("cat", 60, true, true), { name: "pet2-cat-2-s-r", w: 28, h: 20 });
+  assert.deepEqual(E.petArt("dragon", 300, false, true), { name: "pet2-dragon-3-a-r", w: 40, h: 28 });
   assert.deepEqual(E.petArt("dragon", 0, true, false), { name: "pet2-dragon-1-s", w: 24, h: 20 });
-  assert.deepEqual(E.petArt("slime", 300, false, true), { name: "pet-slime-3-a-r", w: 32, h: 28 });
+  assert.deepEqual(E.petArt("slime", 300, false, true), { name: "pet2-slime-3-a-r", w: 32, h: 30 });
+  assert.deepEqual(E.petArt("rooster", 60, false, false), { name: "pet2-rooster-2-a", w: 28, h: 26 });
   // the redrawn lines: names and sizes of their own
   assert.deepEqual(E.petArt("bat", 300, false, true), { name: "pet2-bat-3-a-r", w: 40, h: 40 });
   assert.deepEqual(E.petArt("goldslime", 60, true, false), { name: "pet2-goldslime-2-s", w: 28, h: 28 });
   assert.deepEqual(E.petArt("mushroom", 0, false, false), { name: "pet-mushroom-1-a", w: 24, h: 20 });
   assert.deepEqual(E.petArtAt("star", 3), { name: "pet-star-3-a", w: 40, h: 28 });
-  assert.deepEqual(E.petArtAt("slime", 2), { name: "pet-slime-2-a", w: 28, h: 24 });
+  assert.deepEqual(E.petArtAt("slime", 2), { name: "pet2-slime-2-a", w: 28, h: 30 });
 });
 
 test("the pet's mood: waiting beats a finished quest beats drained beats working beats rest", () => {
