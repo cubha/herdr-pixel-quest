@@ -1,0 +1,15 @@
+This is a pixel-art sprite sheet on a strict square pixel grid (flat dark navy background).
+LEFT: one FINISHED pet, an orange tabby cat sitting, with a red neckerchief. It is the quality reference. Study how it is painted: the fur has several clearly different tones with visible fur marks and stripes, a bright rim of light on the head, back and tail, big readable green eyes with a highlight, a clear muzzle, nose, whiskers and inner ears, separate toes, and a dark one-cell outline.
+RIGHT of it: three ROUGH PLACEHOLDERS of another pet in its three growth stages (baby, grown, elder): a dark cat with a gold crown. They only show the size, the position and the pose. Their painting is poor: flat, muddy, with almost no visible detail.
+
+Paint the three dark cats again FROM SCRATCH, in the same places and at the same sizes, as the same artist who painted the orange cat, with the same richness of detail. Design of the pet:
+- A charcoal grey-purple cat, same build, same sitting pose and same three-quarter view toward the left as the orange cat.
+- The dark fur must read clearly on the dark background: use the same number of fur tones as the orange cat, from a deep charcoal shadow up to a light lavender-grey rim light on the head, cheeks, back, haunch and tail, with visible fur marks. A lighter grey muzzle, chest and toes. Pink nose and pink inner ears.
+- Big bright golden-yellow eyes with a dark pupil and a highlight, the same size and shape as the orange cat's eyes. Clear whiskers.
+- Baby: a small cat (kitten proportions) with a tiny gold crown on its head.
+- Grown: a gold crown with a few points and a red gem, and a purple scarf around the neck with folds in two or three purple tones.
+- Elder: the same body size as the orange cat, a bigger gold crown with points, gems and a highlight, and a purple royal cape over the back with a white fur trim and a gold clasp at the neck; the cape has folds in several purple tones.
+Keep the three growth stages clearly different in size: baby smallest, elder as big as the orange cat. Do not make them bigger than the placeholders, do not move them.
+Flat tone patches with hard stepped edges. NO smooth gradient, NO airbrush, NO dithering, NO random speckles. The outline is dark and exactly one cell thick, with no gaps. No cheeks blush, no smile.
+
+Do NOT change the orange cat on the left. The right edge and the bottom of the picture stay empty. No ground line, no shadow on the floor, no text, no stray dots. Keep the flat dark navy background. Every detail is one full cell of the SAME grid and the SAME cell size as the orange cat's cells; never smaller cells, no blur.

@@ -1,0 +1,37 @@
+param([string]$Img, [string]$Prompt, [string]$Out, [int]$Wait = 110, [int]$Acct = 0)
+# gemini-web.ps1의 사본: Gemini 전용 창만 조작하고(다른 Chrome 창은 건드리지 않음) 계정 번호(/u/N)를 고른다.
+. D:\kbridge\ui.ps1
+. D:\kbridge\lib.ps1
+$script:GH = [IntPtr]::Zero
+function Tops(){ $o=@(); foreach($x in $AE::RootElement.FindAll($TS::Children,[System.Windows.Automation.Condition]::TrueCondition)){ if($x.Current.ClassName -like 'Chrome_WidgetWin*'){ $o += [int]$x.Current.NativeWindowHandle } }; $o }
+function W(){ if($script:GH -eq [IntPtr]::Zero){ return $null }; try { $AE::FromHandle($script:GH) } catch { $null } }
+function Bye(){ $w = W; if($w){ try { $w.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close() } catch {} } }
+function ClipImage($p) { powershell -NoProfile -STA -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; [System.Windows.Forms.Clipboard]::SetImage([System.Drawing.Image]::FromFile('$p'))" }
+function SaveClip($p) { powershell -NoProfile -STA -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; `$i=[System.Windows.Forms.Clipboard]::GetImage(); if(`$i){ `$i.Save('$p',[System.Drawing.Imaging.ImageFormat]::Png); 'SAVED '+`$i.Width+'x'+`$i.Height } else { 'NO_IMAGE' }" }
+function ByName($w, $pattern) { foreach ($e in (All $w)) { if ($e.Current.Name -like $pattern) { return $e } }; $null }
+function LastByName($w, $name) { $b = $null; foreach ($e in (All $w)) { if ($e.Current.Name -eq $name) { $b = $e } }; $b }
+function Send($w) { $s = ByName $w "메시지 보내기"; if ($s) { Click $s; return $true }; Write-Output "NO_SEND"; $false }
+function Paste($w, $ed) { if (-not (Fg (Hw $w))) { Write-Output "NOT_FOREGROUND"; return $false }; $ed.SetFocus(); Start-Sleep 0.4; if ([K]::GetForegroundWindow() -ne (Hw $w)) { Write-Output "FOCUS_LOST"; return $false }; [System.Windows.Forms.SendKeys]::SendWait("^v"); $true }
+
+$url = "https://gemini.google.com/u/$Acct/app"
+$before = Tops
+Start-Process (Get-Process chrome | Select-Object -First 1).Path "--new-window $url"; Start-Sleep 14
+foreach($x in $AE::RootElement.FindAll($TS::Children,[System.Windows.Automation.Condition]::TrueCondition)){ if($x.Current.ClassName -like 'Chrome_WidgetWin*' -and $x.Current.Name -like '*Gemini*' -and ($before -notcontains [int]$x.Current.NativeWindowHandle)){ $script:GH = [IntPtr]$x.Current.NativeWindowHandle } }
+$w = W
+if (-not $w) { Write-Output "NO_GEMINI_WINDOW"; exit }
+$d = ByName $w "콘텐츠 앱 없이 사용"; if ($d) { Click $d; Start-Sleep 4 }
+Shot (Hw $w) ($Out -replace '\.png$', '-acct.png')
+$ed = Find $w "Gemini 프롬프트 입력" "Edit"; if (-not $ed) { Write-Output "NO_EDIT"; Bye; exit }
+if ($Img) {
+  ClipImage $Img; if (-not (Paste $w $ed)) { Bye; exit }; Start-Sleep 4
+  $a = ByName $w "동의(*"; if ($a) { Click $a; Start-Sleep 2 }
+}
+Set-Clipboard -Value (Get-Content $Prompt -Raw -Encoding UTF8)
+$ed = Find $w "Gemini 프롬프트 입력" "Edit"; if (-not (Paste $w $ed)) { Bye; exit }; Start-Sleep 1
+if (-not (Send $w)) { Bye; exit }
+Start-Sleep $Wait
+$w = W; $c = LastByName $w "이미지 복사"
+if (-not $c) { Shot (Hw $w) ($Out -replace '\.png$', '-noimage.png'); Write-Output "NO_IMAGE_BUTTON"; Bye; exit }
+Click $c; Start-Sleep 6
+SaveClip $Out
+Bye
