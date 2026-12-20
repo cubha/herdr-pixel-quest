@@ -1,0 +1,8 @@
+This is a pixel-art camp scene on a strict square pixel grid. The sitting adventurer and the campfire are finished. The three moon-cloak spirits (small hooded spirits with a moon and stars) to the right of the campfire (small, medium, large) are NOT finished: they are painted as if lit by bright daylight, with flat bright colours, white highlights and almost no shadow. They do not belong to this dark firelit room.
+Repaint ONLY the inside shading of the three spirits so they are lit exactly like the adventurer:
+- The only light is the campfire, which is to the LEFT of them. The left side of each one, facing the fire, is the lit side with a warm tint. The right side and the underside fall into a large, dark shadow mass, as dark as the shadows on the adventurer's clothes and hair.
+- Use 4 to 5 clear tone steps from lit to shadow inside each body part, with a wide range, like the adventurer's tunic and hair. About one third of each body is in shadow.
+- Matte surface. No pure white shine, no glossy highlight. The brightest cells are no brighter than the adventurer's skin. White or pale parts become warm cream on the lit side and dim blue-grey in shadow, never pure white.
+- Keep each one's own colour family and every marking and pattern, only darker, calmer and warmer on the fire side.
+- The moon and the stars they carry glow softly by themselves: keep them light, pale yellow, not white.
+Do NOT change the outline, silhouette, size, position, face (eyes, mouth, cheeks) or anything they wear or carry. Same cells, only new shading colours inside. Do NOT change the adventurer, the campfire, the wall, the floor or the empty dark navy margins at the right and bottom. Same grid, same cell size, no blur, no new objects.
