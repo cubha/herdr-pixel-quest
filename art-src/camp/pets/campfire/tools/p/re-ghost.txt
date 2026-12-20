@@ -1,0 +1,8 @@
+This is a pixel-art camp scene on a strict square pixel grid. The sitting adventurer and the campfire are finished. The three ghosts to the right of the campfire (small, medium, large) are NOT finished: they are painted with flat colour and a white shine, so they look pasted onto this firelit room.
+Light them with the campfire exactly the way the adventurer is lit, but keep them bright and cute:
+- The only light is the campfire, to the LEFT. The left half of each body, facing the fire, is clearly WARM: tinted with the orange glow of the fire, the same warm firelight you see on the adventurer's face and sleeve. This warm tint must be obvious at first glance.
+- The right side and the underside turn away from the fire into a soft shadow: same hue, two to three steps darker, a curved crescent about one third of the body. Never black, never grey, never brown.
+- The middle of the body keeps its own colour at its own brightness. Do NOT darken, grey or desaturate the whole body. Colours: cool pale blue-grey body (NOT peach, NOT beige), purple hat.
+- 3 to 4 tone steps from warm lit side to shadow, with hand-pixelled curved edges. No straight splits, no stripes or bands.
+- Matte surface. REMOVE every pure white cell: the white shine becomes warm cream on the fire side.
+Do NOT change the outline, silhouette, size, position, face (eyes, mouth, cheeks) or anything they wear or carry. Same cells, only new shading colours inside. Do NOT change the adventurer, the campfire, the wall, the floor or the empty dark navy margins at the right and bottom. Same grid, same cell size, no blur, no new objects.
