@@ -1,14 +1,15 @@
 // Pixel Quest editor tab: one file in a tab of its own (tab.new {mod, props:
 // {role: "editor", file, on, line}}; the file panel and link.js open it).
 // Edit and save (Ctrl+S), find in the file (Ctrl+Shift+F, F3 for the next), and Markdown opens as
-// formatted text with a switch to its source. A file on another machine or one
-// too long to hold whole opens read-only. The logic is in ../editor.js.
+// formatted text with a switch to its source. A file on another machine saves
+// through that machine's shell; one too long to hold whole opens read-only.
+// The logic is in ../editor.js.
 
 import { div, svg } from "gpui-kit";
 import { v_flex, h_flex, Editor, EditorState, InputState, Input, TextView } from "gpui-base";
-import { readTextFile, writeTextFile, theme, settings, checking } from "herdr";
+import { readTextFile, writeTextFile, exec, theme, settings, checking, window } from "herdr";
 import { P, unit, root, small, button } from "../kit.js";
-import { langOf, isMarkdown, findAll, step, nearest, offsetOfLine, tabName, clip, saveCheck } from "../editor.js";
+import { langOf, isMarkdown, findAll, step, nearest, offsetOfLine, tabName, clip, saveCheck, chunks } from "../editor.js";
 
 const ICON = (n) => `mods/pixel-quest/icons/${n}.svg`;
 const SHOWN = 200; // matches painted in the Markdown view
@@ -27,12 +28,13 @@ export default class EditorTab {
     if (!this.file) return;
     this.load(cx);
     // Follows the disk while there is nothing unsaved here (an agent edits the same files).
-    if (!checking() && !this.on) cx.timer.every(4000, (cx) => { if (!this.dirty && !this.busy && this.code) this.load(cx, true); });
+    // Only while the window shows; a file on another machine is asked less often.
+    if (!checking()) cx.timer.every(this.on ? 15000 : 4000, (cx) => { if (window()?.visible && !this.dirty && !this.busy && this.code) this.load(cx, true); });
   }
 
-  close() { this.code?.release(); this.find?.release(); }
+  close() { this.closed = true; this.code?.release(); this.code = null; this.find?.release(); }
 
-  get readonly() { return Boolean(this.on) || this.cut; }
+  get readonly() { return this.cut; }
   text() { return this.code?.value() ?? ""; }
 
   // quiet: the background check; it only acts when the disk differs and nothing is unsaved.
@@ -42,11 +44,11 @@ export default class EditorTab {
     cx.spawn(async (cx) => {
       try {
         const raw = await readTextFile(this.file, { on: this.on });
-        if (quiet && (this.dirty || raw === this.disk)) return;
+        if (this.closed || (quiet && (this.dirty || raw === this.disk))) return;
         if (raw === null) { this.fail("이 파일은 더 이상 없습니다"); return; }
         if (raw.includes("\0")) { this.fail("바이너리 파일이라 열 수 없습니다"); return; }
         const { text, cut } = clip(raw);
-        this.disk = raw; this.cut = cut; this.dirty = false; this.stale = false; this.error = null;
+        this.disk = raw; this.base = text; this.cut = cut; this.dirty = false; this.stale = false; this.error = null;
         if (this.code) this.code.set_value(text);
         else {
           const t = theme();
@@ -54,13 +56,13 @@ export default class EditorTab {
             font_family: settings().font_family, font_size: 13,
             syntax: { keyword: t.ansi5, string: t.ansi2, comment: t.dim, function: t.ansi4, type: t.ansi3, number: t.ansi1, constant: t.ansi6 } });
           this.code.on("change", (_e, cx) => {
-            const dirty = this.text() !== clip(this.disk ?? "").text;
+            const dirty = this.text() !== this.base;
             if (this.query) this.search(false);
             if (dirty !== this.dirty || this.query) { this.dirty = dirty; if (dirty) this.note = null; cx.notify(); }
           });
           if (this.line) { const at = offsetOfLine(text, this.line); this.code.set_selected_range({ start: at, end: at }); }
         }
-        this.note = quiet ? "디스크에서 바뀐 내용을 다시 읽었습니다" : this.cut ? "파일이 길어 앞부분만 읽기 전용으로 엽니다" : this.on ? `읽기 전용: ${this.on}의 파일입니다` : null;
+        this.note = quiet ? "디스크에서 바뀐 내용을 다시 읽었습니다" : this.cut ? "파일이 길어 앞부분만 읽기 전용으로 엽니다" : null;
         if (this.query) this.search(false);
       } catch { if (!quiet) this.fail("읽을 수 없는 파일입니다 (너무 큼·권한 없음)"); }
       finally { this.busy = false; cx.notify(); }
@@ -75,18 +77,33 @@ export default class EditorTab {
 
   // force: write over what is on disk now (after the user chose to), by taking it as the snapshot.
   save(cx, force = false) {
-    if (!this.code || this.busy) return;
+    if (!this.code) return;
+    if (this.busy) { this.note = "파일을 읽는 중입니다. 잠시 뒤에 다시 저장하세요"; cx.notify(); return; }
     const text = this.text(), check = saveCheck({ text, disk: this.disk, on: this.on, cut: this.cut });
-    if (!check.save) { this.note = check.why === "same" ? "바뀐 내용이 없습니다" : check.why === "remote" ? "다른 머신의 파일은 여기서 저장할 수 없습니다" : "앞부분만 연 파일은 저장할 수 없습니다"; cx.notify(); return; }
+    if (!check.save) { this.note = check.why === "same" ? "바뀐 내용이 없습니다" : "앞부분만 연 파일은 저장할 수 없습니다"; cx.notify(); return; }
     this.busy = true;
     cx.spawn(async (cx) => {
       try {
-        const expected = force ? await readTextFile(this.file) : check.expected;
-        await writeTextFile(this.file, text, expected);
-        this.disk = text; this.dirty = this.text() !== text; this.stale = false; this.note = "저장했습니다";
+        if (check.remote) await this.saveRemote(text, force ? null : check.expected);
+        else await writeTextFile(this.file, text, force ? await readTextFile(this.file) : check.expected);
+        this.disk = text; this.base = text; this.dirty = this.text() !== text; this.stale = false; this.note = "저장했습니다";
       } catch { this.stale = true; this.note = "저장하지 못했습니다. 연 뒤에 디스크의 파일이 바뀌었거나 쓸 수 없는 파일입니다"; }
       finally { this.busy = false; cx.notify(); }
     });
+  }
+
+  // A file on another machine: writeTextFile is local only, so the text goes to that machine's
+  // shell in pieces (one argument has a size limit) into a file beside the target, then over it
+  // with cat, which keeps the target's mode and owner. expected null skips the changed-since check.
+  async saveRemote(text, expected) {
+    if (expected !== null && (await readTextFile(this.file, { on: this.on })) !== expected) throw new Error("stale");
+    const tmp = `${this.file}.pq-save`, sh = (script, ...args) => exec("sh", ["-c", script, "pq", ...args], { on: this.on, timeout: 60000 });
+    const ok = (r) => { if (r.code !== 0) throw new Error(r.stderr || "write failed"); };
+    try {
+      ok(await sh(': > "$1"', tmp));
+      for (const piece of chunks(text, 30000)) ok(await sh('printf %s "$2" >> "$1"', tmp, piece));
+      ok(await sh('cat "$1" > "$2"', tmp, this.file));
+    } finally { await sh('rm -f "$1"', tmp).catch(() => null); }
   }
 
   // typed: the query changed, so start from the cursor; else keep the place.

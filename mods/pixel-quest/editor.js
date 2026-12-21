@@ -59,10 +59,33 @@ export const openArgs = (file, { on = null, line = null } = {}) =>
 
 export const clip = (text, max = MAX_EDIT) => (text.length > max ? { text: text.slice(0, max), cut: true } : { text, cut: false });
 
-// Whether to write, and against which snapshot (writeTextFile refuses if the disk no longer matches it).
+// Whether to write, and against which snapshot. A local file goes through writeTextFile (it
+// refuses if the disk no longer matches); a file on another machine goes through that machine's shell.
 export function saveCheck({ text, disk, on, cut = false }) {
   if (cut) return { save: false, why: "cut" };
-  if (on) return { save: false, why: "remote" };
   if (text === disk) return { save: false, why: "same" };
-  return { save: true, expected: disk };
+  return { save: true, expected: disk, remote: Boolean(on) };
+}
+
+// The text in pieces of at most n UTF-16 units that never end inside a surrogate pair
+// (a remote save sends each piece as one shell argument, and those have a size limit).
+export function chunks(text, n) {
+  const out = [];
+  for (let i = 0; i < text.length;) {
+    let end = Math.min(text.length, i + n);
+    const c = text.charCodeAt(end - 1);
+    if (end < text.length && c >= 0xd800 && c <= 0xdbff) end--;
+    out.push(text.slice(i, end));
+    i = end;
+  }
+  return out.length ? out : [""];
+}
+
+// A path clicked in a terminal on another machine: Herdr gives only the text. Without its
+// :line[:column] suffix, joined to the terminal's folder unless absolute; null if it can't be told.
+export function remotePath(raw, cwd) {
+  const path = String(raw).replace(/:\d+(:\d+)?$/, "");
+  if (path.startsWith("/")) return path;
+  if (!cwd || path.startsWith("~")) return null;
+  return `${cwd.replace(/\/+$/, "")}/${path.replace(/^\.\//, "")}`;
 }

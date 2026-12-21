@@ -57,7 +57,11 @@ are Korean; every picture is original pixel art.
   `files`: a bronze header ("소지품", the folder), a search box (search icon, input on a sunk well,
   clear ×) and a 이름 / 내용 switch, then the tree with chevrons, folder/file icons and git marks.
   Typing lists name matches (with the folder dimmed beside) or content hits (file, `:line`, the line).
-  A file opens as a read-only preview with line numbers. Changes is role `changes` (Herdr's
+  A file opens as a read-only preview with line numbers. The preview header's pen button opens it
+  in an editor tab (role `editor`, `tab.new {mod, props: {role, file, on, line}}`): a bronze header
+  (file name, a gold dot while unsaved, folder, find box, 보기/편집 for Markdown, 저장), the code
+  editor or the formatted Markdown, and a one-line footer for what happened. `link.js` opens the
+  same tab for a file path Ctrl-clicked in a terminal. Changes is role `changes` (Herdr's
   changes mod restyled): a bronze "변경" header with the count and +/−, the changed files on the
   stone floor, the diff, and a commit message well with a 커밋 button. Both panels have the stone floor.
 - **Light look** (`pixel-quest-light`): blue-grey slate wall and tablet, panels `#e4e8f0`, ink
