@@ -25,6 +25,7 @@ panels, status gems, a torch-lit tab bar, a "quest complete" banner and
 | 상태 줄 | 파티 체력바(에이전트마다 한 칸, 상태 색), `! n 입력 필요`(깜빡임), 브랜치, Claude 사용량 게이지(5H·7D), 퀘스트 수와 다음 레벨까지 칸(누르면 모험 일지), 명령 키 |
 | 사용량 게이지·카드 | Claude Code 5시간·7일 한도 사용률을 10칸 마나 게이지로 표시(50% 미만 파랑, 50–79% 주황, 80% 이상 빨강). 누르면 금테 카드에 20칸 막대, 초기화까지 남은 시간과 시각. 아래 **사용량 게이지 연결** 참고 |
 | 소지품 검색 | 파일 패널 위 검색창. **이름** 탭은 파일 이름(git 저장소면 git이 아는 파일), **내용** 탭은 파일 안의 글자(git grep / grep). 결과를 누르면 줄 번호 있는 미리보기 |
+| 파일 에디터 탭 | 소지품 미리보기의 펜 버튼을 누르면 그 파일이 탭으로 열립니다(내용 검색 결과에서 열면 그 줄로). 고친 뒤 **저장**(Ctrl+S)하면 파일에 반영됩니다. 연 뒤에 디스크의 파일이 바뀌었으면 덮어쓰지 않고 물어봅니다. Markdown 파일은 서식을 입힌 모습으로 열리고 **편집**으로 원문을 고칩니다. 파일 안 찾기는 Ctrl+Shift+F, 다음은 Enter·F3. 터미널에 찍힌 파일 경로를 Ctrl+클릭해도 같은 탭이 열립니다. 다른 머신의 파일과 아주 긴 파일(40만 자 넘음)은 읽기 전용입니다. |
 | 라이트 버전 | 레이아웃 `pixel-quest-light`: 청회색 슬레이트 벽과 석판, 밝은 돌 패널, 남색 글자. 금테·청동은 그대로 |
 | 메뉴 | 얇은 금테, 석판 바닥, 벽돌 띠 머리, 모서리 거미줄, 선택 항목에 커서, 한글 항목명(칸·탭·스페이스 메뉴, 파티 정렬). 스페이스·마지막 탭 닫기는 테마 확인창으로 물음 |
 | 변경 패널 | 소지품처럼 테마가 그리는 git 변경 목록·비교·커밋(Herdr `changes` 개조), 석판 바닥 |
@@ -190,7 +191,7 @@ Herdr에서 다른 레이아웃을 고르면 테마가 빠집니다. 완전히 �
 | `mods/pixel-quest/update.js` · `roles/update.js` · `update.ps1` · `update.sh` | 앱 안 업데이트: 버전 비교·확인 주기·패치 노트(단위 테스트 `tests/update.test.mjs`), 업데이트 창, 새 버전을 받아 검사한 뒤 설치 스크립트를 부르는 스크립트. 버전은 `mod.json`의 `version`과 Release 태그(`v1.2.3`) |
 | `themes/pixel-quest.json` | 테마. 터미널 ANSI 16색과 패널 색 |
 | `themes/pixel-quest-<구역>.json` · `mods/pixel-quest/zones/` | 새 구역 다섯 곳의 테마와 레이아웃(레이아웃은 설정 창에서 처음 고를 때 `layouts/`에 설치). `mods/pixel-quest/zones.js`가 구역 목록·여는 조건·색을 담당. `node tools/gen-zone-files.mjs`로 다시 만듦 |
-| `mods/pixel-quest/` | 모드 하나를 역할(role)별로 나눔: `chrome` `spaces` `agents` `tabs` `pane` `status` `menu` `newmenu` `quest` `party` `sill` `usage` `files` `picker` `journal` `changes` `settings` `palette` `confirm` `goto` `prompt` `help` `worktree` `machine` `hero` `character`. `kit.js`가 팔레트, 픽셀 단위, 프레임, 보석, 버튼을, `progress.js`가 레벨 곡선과 해금표를, `economy.js`가 골드·훈장·펫(공유 상태 `pq.eco`)과 조사 고르기(`josa`)를, `gear.js`가 장비 세트·값·구매(함께 구매)·착용·인벤토리 배치·초상화 층(`pq.eco.hero`)을, `loot.js`가 전리품·드롭·재료(`pq.eco.loot`)를, `sounds.js`가 효과음 세트(`pq.eco.sounds`)를, `dialogs.js`가 이름 바꾸기·단축키 목록의 글과 무리를 담당 |
+| `mods/pixel-quest/` | 모드 하나를 역할(role)별로 나눔: `chrome` `spaces` `agents` `tabs` `pane` `status` `menu` `newmenu` `quest` `party` `sill` `usage` `files` `editor` `picker` `journal` `changes` `settings` `palette` `confirm` `goto` `prompt` `help` `worktree` `machine` `hero` `character`. `kit.js`가 팔레트, 픽셀 단위, 프레임, 보석, 버튼을, `progress.js`가 레벨 곡선과 해금표를, `economy.js`가 골드·훈장·펫(공유 상태 `pq.eco`)과 조사 고르기(`josa`)를, `gear.js`가 장비 세트·값·구매(함께 구매)·착용·인벤토리 배치·초상화 층(`pq.eco.hero`)을, `loot.js`가 전리품·드롭·재료(`pq.eco.loot`)를, `sounds.js`가 효과음 세트(`pq.eco.sounds`)를, `dialogs.js`가 이름 바꾸기·단축키 목록의 글과 무리를 담당 |
 | `tests/` · `verify.sh` | `node --test tests/*.test.mjs`(레벨·해금 계산, 골드·훈장·펫, 장비·초상화 층, 구역, 사용량 병합, 단축키·이름 바꾸기 글, 버전 비교·업데이트 판정), `bash verify.sh`(테스트 + JSON + 역할마다 `herdr-app check`) |
 | `art-src/gen_v3.py` | 도트 에셋 생성기(PIL). `python3 art-src/gen_v3.py mods/pixel-quest/art` |
 | `art-src/gen_pets.py` | 펫 12종(3단계 × 깬·쭈그린 × 좌우), 동전, 훈장 17개, 느낌표·Z·배터리 생성기. `python3 art-src/gen_pets.py mods/pixel-quest/art` |
