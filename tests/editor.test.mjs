@@ -4,10 +4,12 @@ import assert from "node:assert/strict";
 import * as E from "../mods/pixel-quest/editor.js";
 
 test("language: known extensions map, unknown ones pass through, no extension is plain text", () => {
-  assert.equal(E.langOf("a/b.js"), "javascript");
-  assert.equal(E.langOf("README.md"), "markdown");
-  assert.equal(E.langOf("x.rs"), "rust");
-  assert.equal(E.langOf("x.toml"), "toml");
+  // Same names the file panel's preview gives the editor (its LANG table, else the extension).
+  assert.equal(E.langOf("a/b.js"), "js");
+  assert.equal(E.langOf("a/b.TSX"), "js");
+  assert.equal(E.langOf("README.md"), "md");
+  assert.equal(E.langOf("x.rs"), "rs");
+  assert.equal(E.langOf("x.toml"), "yaml");
   assert.equal(E.langOf("Makefile"), "txt");
   assert.equal(E.langOf("dir.v2/Makefile"), "txt");
 });

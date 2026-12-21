@@ -12,6 +12,7 @@
 //   toast    notifications (no role: the layout's "toast" hands them over as is)
 //   usage    the Claude usage card (opens from the status bar gauges)
 //   files    the file panel with name / content search
+//   editor   one file in a tab: edit, save, find, Markdown as formatted text (props { file, on, line })
 //   picker   the portrait picker (opens from an agent's portrait)
 //   journal  the adventure log: levels, unlocks, looks, recent quests
 //   changes  the git changes panel (beside 소지품)
@@ -57,8 +58,9 @@ import Confirm from "./roles/confirm.js";
 import Character from "./roles/character.js";
 import Hero from "./roles/hero.js";
 import Update from "./roles/update.js";
+import EditorTab from "./roles/editor.js";
 
-const ROLES = { pane: Pane, spaces: Spaces, agents: Agents, tabs: Tabs, chrome: Chrome, status: Status, menu: Menu, newmenu: NewMenu, quest: Quest, party: Party, sill: Sill, ledge: Ledge, toast: Toast, usage: Usage, files: Files, picker: Picker, journal: Journal, changes: Changes, settings: Settings, palette: Palette, confirm: Confirm, goto: Goto, prompt: Prompt, help: Help, worktree: Worktree, machine: Machine, character: Character, hero: Hero, update: Update };
+const ROLES = { pane: Pane, spaces: Spaces, agents: Agents, tabs: Tabs, chrome: Chrome, status: Status, menu: Menu, newmenu: NewMenu, quest: Quest, party: Party, sill: Sill, ledge: Ledge, toast: Toast, usage: Usage, files: Files, picker: Picker, journal: Journal, changes: Changes, settings: Settings, palette: Palette, confirm: Confirm, goto: Goto, prompt: Prompt, help: Help, worktree: Worktree, machine: Machine, character: Character, hero: Hero, update: Update, editor: EditorTab };
 
 export default class PixelQuest extends View {
   init(p, cx) {

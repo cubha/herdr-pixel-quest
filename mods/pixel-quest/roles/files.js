@@ -3,11 +3,13 @@
 // with two modes: 이름 (file names in the folder, git's list when it is a repo)
 // and 내용 (text inside files, git grep / grep / Select-String).
 // Click a result to preview it; a content hit shows its line number.
+// The preview's pen button opens the file in an editor tab (roles/editor.js).
 
 import { div, svg } from "gpui-kit";
 import { v_flex, h_flex, Editor, EditorState, InputState, Input } from "gpui-base";
-import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, settings, window } from "herdr";
+import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, settings, window, run } from "herdr";
 import { P, unit, root, small, button, frame, floorTiles } from "../kit.js";
+import { openArgs } from "../editor.js";
 
 const ICON = (n) => `mods/pixel-quest/icons/${n}.svg`;
 const MAX_FILES = 20000, MAX_HITS = 300, SHOW = 200;
@@ -320,6 +322,9 @@ export default class Files {
     const head = h_flex().h(u(28)).flex_none().px(u(6)).gap(u(6)).items_center().bg(P.b1).border_b(u(2)).border_color(P.ink)
       .when(Boolean(this.file), (el) => el.child(button(u, "files-back", svg(ICON("chevron-left")).size(u(11)).text_color(P.gt), (_e, cx) => { this.show(null); cx.notify(); }, { pad: [1, 3], tooltip: "목록으로" })))
       .child(div().flex_none().text_color(P.g3).child(this.file ? "미리보기" : "소지품"))
+      // The preview stays as it was; this opens the same file (and line) in an editor tab.
+      .when(Boolean(this.file), (el) => el.child(button(u, "files-open", svg(ICON("square-pen")).size(u(11)).text_color(P.gt),
+        () => run("tab.new", openArgs(`${this.root}/${this.file}`, { on: this.on, line: this.line })), { pad: [1, 3], tooltip: "탭에서 열어 고치기" })))
       .child(div().flex_1().min_w(0).truncate().text_right().child(small(u, this.file ? `${this.file}${this.line ? `  · ${this.line}줄` : ""}` : this.root?.split(/[\\/]/).pop() ?? "", P.onb)));
     const searchBox = v_flex().flex_none().gap(u(4)).p(u(6)).border_b(u(2)).border_color(P.ink)
       .child(h_flex().h(u(24)).px(u(6)).gap(u(6)).items_center().bg(P.well).border(u(2)).border_color(P.b2)

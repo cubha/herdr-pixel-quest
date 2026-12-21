@@ -1,1 +1,2 @@
-{ "place": "none", "title": "Pixel Quest", "version": "1.2.8" }
+{ "place": "none", "title": "Pixel Quest", "version": "1.2.8",
+  "link_handlers": [{ "kind": "file", "pattern": "(?i)\\.(md|markdown|txt|json|jsonc|ya?ml|toml|js|mjs|cjs|jsx|ts|tsx|css|scss|html|py|rs|go|java|kt|c|h|cpp|sh|ps1|sql|svelte|vue|ini|cfg|conf|log)$" }] }
