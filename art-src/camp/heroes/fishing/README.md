@@ -1,6 +1,6 @@
 # Camp heroes: sitting with a fishing rod
 
-Draft, waiting for the user's verdict (2026-12-03). Not used by the mod yet.
+Confirmed by the user (2026-12-22). Not used by the mod yet.
 
 - `sit-<n>.png`: the hero sitting, without the rod. `rod-<n>.png`: the rod and the hand cells that go with it.
   Both share one canvas per hero: draw the rod at the same offset on top of the sit sprite.
@@ -13,4 +13,4 @@ Draft, waiting for the user's verdict (2026-12-03). Not used by the mod yet.
 
 The head is the confirmed standing sprite's head, cell for cell (`head.py`); only `m1` keeps the head Gemini drew.
 
-Known flaw: in `sit-f5.png` Gemini left the rod's butt on the thigh. Those 10 cells were moved to `rod-f5.png` and the gap filled with black by code.
+In `sit-f5.png` Gemini left the rod's butt on the thigh. Those cells were moved to `rod-f5.png`, and the gap was filled with the nearest armor cells' colors (not by `tools/`).

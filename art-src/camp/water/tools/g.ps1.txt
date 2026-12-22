@@ -1,0 +1,43 @@
+﻿param([string]$Img, [string]$Prompt, [string]$Out, [int]$Wait = 85, [switch]$SameChat)
+# 로그인된 Windows Chrome의 gemini.google.com에서 나노바나나 시안 1장 생성 → $Out(PNG) 저장.
+# 전제: D:\kbridge\ui.ps1·lib.ps1(winbridge 도우미), Chrome에 Gemini 탭이 활성(없으면 연다). runjob-limited.sh(MEDIUM, Session 1)로 실행.
+. D:\kbridge\ui.ps1
+. D:\kbridge\lib.ps1
+function ClipImage($p) { powershell -NoProfile -STA -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; [System.Windows.Forms.Clipboard]::SetImage([System.Drawing.Image]::FromFile('$p'))" }
+function SaveClip($p) { powershell -NoProfile -STA -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; `$i=[System.Windows.Forms.Clipboard]::GetImage(); if(`$i){ `$i.Save('$p',[System.Drawing.Imaging.ImageFormat]::Png); 'SAVED '+`$i.Width+'x'+`$i.Height } else { 'NO_IMAGE' }" }
+function ByName($w, $pattern) { foreach ($e in (All $w)) { if ($e.Current.Name -like $pattern) { return $e } }; $null }
+function LastByName($w, $name) { $b = $null; foreach ($e in (All $w)) { if ($e.Current.Name -eq $name) { $b = $e } }; $b }
+function Send($w) { $s = ByName $w "메시지 보내기"; if ($s) { Click $s; return $true }; Write-Output "NO_SEND"; $false }
+
+function FindCopy($w) {
+  $c = LastByName $w "이미지 복사"; if ($c) { return $c }
+  $opts = @(); foreach ($e in (All $w)) { if ($e.Current.Name -eq "옵션 더보기" -and -not $e.Current.IsOffscreen) { $opts += $e } }
+  [array]::Reverse($opts)
+  foreach ($e in $opts) { Click $e; Start-Sleep 2; $c = LastByName (W) "이미지 복사"; if ($c) { return $c }; [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep 1 }
+  $null
+}
+
+$w = W
+if (-not $w -or $w.Current.Name -notlike "*Gemini*") { Start-Process (Get-Process chrome | Select-Object -First 1).Path "https://gemini.google.com/app"; Start-Sleep 12; $w = W }
+if (-not $SameChat) { $n = ByName $w "새 채팅"; if ($n) { Click $n; Start-Sleep 4 } }
+$ed = Find $w "Gemini 프롬프트 입력" "Edit"; if (-not $ed) { Write-Output "NO_EDIT"; exit }
+if ($Img) {
+  ClipImage $Img; $ed.SetFocus(); Start-Sleep 0.5; [System.Windows.Forms.SendKeys]::SendWait("^v"); Start-Sleep 4
+  $a = ByName $w "동의(*"; if ($a) { Click $a; Start-Sleep 2 }   # 첫 업로드 면책 동의(사용자 본인 그림일 때만)
+}
+Set-Clipboard -Value (Get-Content $Prompt -Raw -Encoding UTF8)
+$ed = Find $w "Gemini 프롬프트 입력" "Edit"; $ed.SetFocus(); Start-Sleep 0.3; [System.Windows.Forms.SendKeys]::SendWait("^v"); Start-Sleep 1
+if (-not (Send $w)) { exit }
+Start-Sleep $Wait
+$c = FindCopy $w
+if (-not $c) {
+  # 자동 모드가 그림 대신 '프롬프트 문서'를 써 준 경우 — 같은 대화에서 이미지 생성을 명시해 1회 재요청
+  Set-Clipboard -Value "프롬프트 말고, 위 설명대로 지금 이미지 생성 기능(나노바나나)으로 실제 이미지를 만들어 줘. 첨부한 그림을 스타일 기준으로 써."
+  $ed = Find $w "Gemini 프롬프트 입력" "Edit"; $ed.SetFocus(); Start-Sleep 0.3; [System.Windows.Forms.SendKeys]::SendWait("^v"); Start-Sleep 1
+  if (-not (Send $w)) { exit }
+  Start-Sleep $Wait
+  $c = FindCopy $w
+}
+if (-not $c) { Shot (Hw $w) ($Out -replace '\.png$', '-noimage.png'); Write-Output "NO_IMAGE_BUTTON"; exit }
+Click $c; Start-Sleep 6
+SaveClip $Out
