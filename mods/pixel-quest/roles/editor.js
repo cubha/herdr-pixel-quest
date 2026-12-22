@@ -87,7 +87,7 @@ export default class EditorTab {
         if (check.remote) await this.saveRemote(text, force ? null : check.expected);
         else await writeTextFile(this.file, text, force ? await readTextFile(this.file) : check.expected);
         this.disk = text; this.base = text; this.dirty = this.text() !== text; this.stale = false; this.note = "저장했습니다";
-      } catch { this.stale = true; this.note = "저장하지 못했습니다. 연 뒤에 디스크의 파일이 바뀌었거나 쓸 수 없는 파일입니다"; }
+      } catch { this.stale = true; this.note = this.left ? `저장이 도중에 끊겼습니다. 전체 사본이 ${this.left}에 남아 있습니다` : "저장하지 못했습니다. 연 뒤에 디스크의 파일이 바뀌었거나 쓸 수 없는 파일입니다"; }
       finally { this.busy = false; cx.notify(); }
     });
   }
@@ -96,14 +96,19 @@ export default class EditorTab {
   // shell in pieces (one argument has a size limit) into a file beside the target, then over it
   // with cat, which keeps the target's mode and owner. expected null skips the changed-since check.
   async saveRemote(text, expected) {
-    if (expected !== null && (await readTextFile(this.file, { on: this.on })) !== expected) throw new Error("stale");
-    const tmp = `${this.file}.pq-save`, sh = (script, ...args) => exec("sh", ["-c", script, "pq", ...args], { on: this.on, timeout: 60000 });
+    const same = async () => expected === null || (await readTextFile(this.file, { on: this.on })) === expected;
+    if (!(await same())) throw new Error("stale");
+    const tmp = `${this.file}.pq-save-${Date.now().toString(36)}`, sh = (script, ...args) => exec("sh", ["-c", script, "pq", ...args], { on: this.on, timeout: 60000 });
     const ok = (r) => { if (r.code !== 0) throw new Error(r.stderr || "write failed"); };
+    this.left = null;
     try {
-      ok(await sh(': > "$1"', tmp));
+      ok(await sh('set -C; : > "$1"', tmp));               // -C: a file already there (a link too) stops the save
       for (const piece of chunks(text, 30000)) ok(await sh('printf %s "$2" >> "$1"', tmp, piece));
+      if (!(await same())) throw new Error("stale");        // the pieces took a while: look once more
+      this.left = tmp;                                       // a cat that breaks leaves the target cut short, so the whole copy stays
       ok(await sh('cat "$1" > "$2"', tmp, this.file));
-    } finally { await sh('rm -f "$1"', tmp).catch(() => null); }
+      this.left = null;
+    } finally { if (!this.left) await sh('rm -f "$1"', tmp).catch(() => null); }
   }
 
   // typed: the query changed, so start from the cursor; else keep the place.
