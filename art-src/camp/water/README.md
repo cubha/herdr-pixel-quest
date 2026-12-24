@@ -11,4 +11,7 @@ Confirmed by the user (2026-12-22). Not used by the mod yet.
   `g.sh` / `g.ps1.txt` drive Gemini in Chrome and find "copy image" inside the picture's options menu. They have the work folder's absolute paths in them.
   The full-size Gemini files are not in the repo.
 
-To do: the line and the float (`p/float.txt`), and the bite (`p/bite.txt`), as pieces Gemini draws.
+- `line-float.png`: the line with the float at rest. Full 240×135 canvas, transparent, placed for the `m3` hero (the rod tip differs per hero).
+  Confirmed (2026-12-24). Made by `p/float.txt` on a 120×88-cell crop at 11×, then `tools/piece.py` keeps only the bright or red cells that changed.
+  The other floats, the rods and the bite are in `../fishing/`.
+  `tools/acct.sh <n>` opens Gemini with another signed-in account when one refuses.

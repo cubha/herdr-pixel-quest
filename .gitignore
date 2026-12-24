@@ -6,3 +6,4 @@ mockups/canvas/
 mockups/render-v3/map.py
 .playwright-mcp/
 __pycache__/
+.env
