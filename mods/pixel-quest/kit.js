@@ -396,6 +396,10 @@ export const setEco = (e) => setShared("pq.eco", e);
 export function openHero(tab = "bag", sub = "gear") {
   openOverlay({ mod: "pixel-quest", kind: "dialog", frame: "none", width: 460, height: 480, props: { role: "character", tab, sub } });
 }
+/** The camp (role camp): view hub | water | dex | shop | board (none: where it was last, the camp or the water). The scene is 576x324 inside the frame. */
+export function openCamp(view = null) {
+  openOverlay({ mod: "pixel-quest", kind: "dialog", frame: "none", width: 620, height: 452, props: { role: "camp", view } });
+}
 /** The shop: now a tab of the character window (tab "dex": its pets). */
 export function openShop(tab = "shop") {
   openHero("shop", tab === "dex" ? "pet" : "gear");

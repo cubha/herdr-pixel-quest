@@ -9,7 +9,7 @@
 // level, the level-up banner opens instead. Levels and unlocks: progress.js.
 // Herdr itself plays the done sound (settings.json `sounds.done`), so the
 // banner stays silent. Key commands (keys.json "<key>": "pixel-quest.<cmd>"):
-// quest (try the banner), levelup (try this level's level-up banner), quest_reset, palette, settings, journal, look_phase /
+// quest (try the banner), levelup (try this level's level-up banner), quest_reset, palette, settings, journal, camp (the camp: fishing, bounties), look_phase /
 // look_season (step through the times of day / seasons to try them), toast (a sample
 // notification, one level per press: error, warning, success, info), shop, pet_try (step the
 // pet through its moods), medal_try (a sample medal notification; nothing is given).
@@ -40,12 +40,13 @@
 import { div, svg } from "gpui-kit";
 import { h_flex, v_flex, Popup } from "gpui-base";
 import { spaces, agents, panes, run, window, keys, shared, setShared, openOverlay, closeOverlay, nextCommand, readTextFile, appHome, watchFolder, notify, exec, checking } from "herdr";
-import { P, unit, root, small, button, pic, texture, cells, usageWindow, span, USAGE_FILE, watchUsage, lvInfo, best, quests, openJournal, openPalette, openSettings, openGoto, openRename, openHelp, applyLook, lookBox, tryLook, veil, eco, setEco, openShop, openHero, coin, announce, openUpdate, updateState, zoneNow, reb, shard, expText, ART } from "../kit.js";
+import { P, unit, root, small, button, pic, texture, cells, usageWindow, span, USAGE_FILE, watchUsage, lvInfo, best, quests, openJournal, openCamp, openPalette, openSettings, openGoto, openRename, openHelp, applyLook, lookBox, tryLook, veil, eco, setEco, openShop, openHero, coin, announce, openUpdate, updateState, zoneNow, reb, shard, expText, ART } from "../kit.js";
 import * as U from "../update.js";
 import { oldLevel, levelOf, progressAt, pushLog, pick, equipables } from "../progress.js";
 import * as E from "../economy.js";
 import { agentNames, partyLines } from "../dialogs.js";
 import { drop, lootZone } from "../loot.js";
+import { onQuest as bountyQuest, claimable } from "../bounty.js";
 import { settle, mult, overLeft, canReborn } from "../reborn.js";
 
 const COLOR = { working: P.working, blocked: P.blocked, done: P.done, idle: P.idle };
@@ -180,6 +181,7 @@ export default class Status {
         else if (c === "goto") openGoto();
         else if (c === "settings") openSettings();
         else if (c === "journal") openJournal();
+        else if (c === "camp") openCamp();
         else if (c === "rename_tab") openRename("tab");
         else if (c === "rename_space") openRename("space");
         else if (c === "help") openHelp();
@@ -325,7 +327,8 @@ export default class Status {
       const r = E.onQuest(eco(), { now: new Date(), best: best(), lv: lvInfo().lv, working });
       // The shown zone's loot may drop (loot.js): a legendary again or a zone's five pay gold.
       const d = drop(r.eco, lootZone(zoneNow()));
-      setEco(d.eco);
+      // The camp's bounties count the quest too (bounty.js).
+      setEco(bountyQuest(d.eco, new Date()));
       this.shards(n);
       gold = r.gained + (d.got?.gold ?? 0);
       loot = d.got;
@@ -493,7 +496,14 @@ export default class Status {
     const tip = (rb.stars ? `★${rb.stars} · 퀘스트 1개 = 경험치 ${mult(rb.stars)} · ` : "퀘스트 = 에이전트가 일을 끝낸 횟수 · ")
       + `Lv.${lv.lv} · 다음 레벨까지 ${expText(lv.left)}`
       + (over != null ? ` · 별조각까지 ${expText(over)}` : "");
+    // The camp: how many are out, and a mark when a bounty is ready to take (roles/camp.js).
+    const out = list.filter((a) => a.status === "working").length, ready = claimable(e, new Date());
     const right = plate()
+      .child(h_flex().id("camp").gap(u(4)).items_center().cursor_pointer()
+        .tooltip(ready ? `야영지 열기 · 받을 현상금 ${ready}개` : "야영지 열기 (낚시 · 현상금)")
+        .on_click(() => openCamp())
+        .child(small(u, `야영지 · 원정 ${out}`, out > 0 ? P.gt : P.muted))
+        .when(ready > 0, (el) => el.child(small(u, "!", P.done))))
       .child(h_flex().id("quests").gap(u(6)).items_center().cursor_pointer()
         .tooltip(tip)
         .on_click(() => openJournal())

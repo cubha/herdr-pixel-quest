@@ -74,6 +74,12 @@ are Korean; every picture is original pixel art.
   agent shows is at 40% with a gold dot; a locked one is a black silhouette with a key. The line
   at the bottom names the hovered one ("청록 두건 · web-shop이(가) 쓰는 중", "Lv.9에 해금 · 34 퀘스트 남음");
   "자동" drops the pick, "닫기" closes. Picks live in `pixel-quest.faces`.
+- **Camp** (role `camp`, 620×452 dialog; `roles/camp.js`, rules in `fishing.js` and `bounty.js`, art places in the
+  generated `campart.js`): opens on the wide camp scene (288×162 cells at 2 px) with a name plate and a nodding arrow
+  on each place (현상금 게시판, 지하 물가 · 낚시, 던전 계단 · 잠김) and the party's states in a corner. The water: wait,
+  bite, a zoomed window with a marker to stop in the green zone, the card. An agent waiting for input stops it and a red
+  line offers the way there. 어종 도감 and 낚시 상점 open from the bottom row. Opened from the hero band's tent icon,
+  the status bar's "야영지 · 원정 n" and `pixel-quest.camp`.
 - **Adventure log** (role `journal`, 380×520 dialog): "모험 일지" plaque, `Lv.n · 칭호`, quests and
   how many to the next level, a 20-cell bar, the next reward, then tabs 해금표 (Lv.1–20 with icons,
   locked ones dim with "n 남음"), 꾸미기 (frame and banner slots; locked: dim art, key, "Lv.n") and

@@ -107,7 +107,7 @@ const WORDS = {
   "mod.open:picker": "Herdr 기본 찾기",
   "window.close": "창 닫기", "window.minimize": "창 최소화", "window.maximize": "창 최대화",
   "pixel-quest.goto": "찾기", "pixel-quest.palette": "명령 팔레트", "pixel-quest.help": "단축키 보기",
-  "pixel-quest.settings": "던전 설정", "pixel-quest.journal": "모험 일지", "pixel-quest.quest": "퀘스트 배너 미리보기",
+  "pixel-quest.settings": "던전 설정", "pixel-quest.journal": "모험 일지", "pixel-quest.camp": "야영지", "pixel-quest.quest": "퀘스트 배너 미리보기",
   "pixel-quest.rename_tab": "탭 이름 바꾸기", "pixel-quest.rename_space": "스페이스 이름 바꾸기",
 };
 const SENDS = { "\u0017": "앞 단어 지우기", "\u001bb": "한 단어 왼쪽으로", "\u001bf": "한 단어 오른쪽으로" };

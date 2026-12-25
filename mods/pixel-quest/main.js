@@ -22,6 +22,7 @@
 //   confirm  "close it?" for closes started from the theme's own menus
 //   hero     the hero's panel on top of the sidebar: portrait, man / woman, rank, three gear slots
 //   character "캐릭터": the bag (gear slots, grid bag) and the shop (gear, pets, the zone for gold)
+//   camp     "야영지": the camp scene, fishing, the fish log, the fishing shop, the bounty board
 //   update   a new version's patch notes with [업데이트], or this version's notes after one
 //
 // Roles adapted from Herdr's shipped mods are marked in their files
@@ -59,8 +60,9 @@ import Character from "./roles/character.js";
 import Hero from "./roles/hero.js";
 import Update from "./roles/update.js";
 import EditorTab from "./roles/editor.js";
+import Camp from "./roles/camp.js";
 
-const ROLES = { pane: Pane, spaces: Spaces, agents: Agents, tabs: Tabs, chrome: Chrome, status: Status, menu: Menu, newmenu: NewMenu, quest: Quest, party: Party, sill: Sill, ledge: Ledge, toast: Toast, usage: Usage, files: Files, picker: Picker, journal: Journal, changes: Changes, settings: Settings, palette: Palette, confirm: Confirm, goto: Goto, prompt: Prompt, help: Help, worktree: Worktree, machine: Machine, character: Character, hero: Hero, update: Update, editor: EditorTab };
+const ROLES = { pane: Pane, spaces: Spaces, agents: Agents, tabs: Tabs, chrome: Chrome, status: Status, menu: Menu, newmenu: NewMenu, quest: Quest, party: Party, sill: Sill, ledge: Ledge, toast: Toast, usage: Usage, files: Files, picker: Picker, journal: Journal, changes: Changes, settings: Settings, palette: Palette, confirm: Confirm, goto: Goto, prompt: Prompt, help: Help, worktree: Worktree, machine: Machine, character: Character, hero: Hero, update: Update, editor: EditorTab, camp: Camp };
 
 export default class PixelQuest extends View {
   init(p, cx) {

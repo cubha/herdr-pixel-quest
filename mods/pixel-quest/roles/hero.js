@@ -12,7 +12,7 @@
 import { div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { layout, shared, setShared } from "herdr";
-import { P, unit, root, pic, small, button, eco, setEco, best, lvInfo, hero, heroPortrait, gearSlot, openHero, applyLook, texture, veil, FLOOR } from "../kit.js";
+import { P, unit, root, pic, small, button, eco, setEco, best, lvInfo, hero, heroPortrait, gearSlot, openHero, openCamp, applyLook, texture, veil, FLOOR } from "../kit.js";
 import { SLOTS, SLOT_KO, pieceName, rankName, setSex, stepRank, cycle } from "../gear.js";
 import { heroMode, heroToggleBig, heroToggleFold, heroBig, canBig } from "../look.js";
 
@@ -50,6 +50,13 @@ export default class Hero {
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
       .on_click((_e, cx) => { cx.stop_propagation(); set(next, cx); })
       .child(svg(`mods/pixel-quest/icons/${name}.svg`).size(u(12)).text_color(P.gt2));
+    // The camp: where the hero waits while the agents are out (roles/camp.js).
+    const camp = div().id("hero-camp").flex().flex_none().w(u(16)).h(u(16)).items_center().justify_center()
+      .border(u(1)).border_color(P.b1).cursor_pointer().tooltip("야영지 열기 (낚시 · 현상금)")
+      .hover((s) => s.bg(P.b2).border_color(P.b3))
+      .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+      .on_click((_e, cx) => { cx.stop_propagation(); openCamp(); })
+      .child(svg("mods/pixel-quest/icons/tent.svg").size(u(12)).text_color(P.gt2));
     const fold = mode === "shut" ? icon("hero-fold", "chevron-down", "캐릭터 패널 펴기", heroToggleFold(v))
       : icon("hero-fold", "chevron-up", "캐릭터 패널 접기", heroToggleFold(v));
     const band = h_flex().id(`hero-band-${mode}`).flex_none().h(u(20)).border(u(2)).border_color(P.ink).cursor_pointer()
@@ -63,6 +70,7 @@ export default class Hero {
           .child(div().text_color(P.g3).child("캐릭터"))
           .when(mode !== "open", (el) => el.child(small(u, `· Lv.${lvInfo().lv} ${rankName(h.shown)}`, P.onb)))
           .child(div().flex_1())
+          .child(camp)
           .when(mode === "big", (el) => el.child(icon("hero-zoom", "unzoom", "보통 크기로", heroToggleBig(v))))
           .when(mode === "open" && wide, (el) => el.child(icon("hero-zoom", "zoom", "초상화 크게 보기", heroToggleBig(v))))
           .child(fold)));
