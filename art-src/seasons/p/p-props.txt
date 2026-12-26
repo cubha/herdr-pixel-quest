@@ -1,0 +1,10 @@
+The attached picture is a rough placeholder. Pure cyan (#00ffff) means "transparent, nothing here". The canvas is a grid of 249x140 square cells, each cell 6x6 screen pixels. There are six flat blue boxes standing in a row on the same baseline.
+Replace each blue box with ONE small prop drawn as beautiful, high-quality 16-bit pixel art (like a polished modern indie dungeon game), on the SAME grid. Each prop fits inside its box (about 30 cells wide and 30 cells tall), stands on the baseline with a flat bottom, has a complete dark outline all around, and does NOT touch its neighbours. From left to right:
+1. Spring: a small flowering bush with pink tulips, white daisies and green leaves.
+2. Summer: a clump of green fern with two brown-capped mushrooms and a few small yellow flowers.
+3. Autumn: a small pile of red, orange and yellow fallen leaves with two brown mushrooms and an acorn.
+4. Halloween: two carved glowing jack-o'-lantern pumpkins (one big, one small), a small skull and a lit candle.
+5. Winter: a small snow-covered rock with a bare frozen twig and two little icicles.
+6. Christmas: a small decorated Christmas tree with a gold star, coloured baubles and two wrapped presents at its foot.
+No ground, no grass strip, no snow strip and no shadow under or between the props: only the six separate props. Everything else stays pure flat cyan #00ffff exactly. Do not use cyan or any colour close to it inside the props. No background, no letters, no numbers, no frame, no logo. NOT a photo, NOT 3D, NOT a painting.
+IMPORTANT about pixel size: every single art pixel is exactly ONE grid cell (6x6 screen pixels), crisp squares, no blur, no anti-aliasing, no gradients. Do NOT draw chunky pixels that are 2 or 3 cells big. Finely detailed: a single leaf, petal or bauble is only 2 to 4 cells. Use muted, slightly dark colours that fit a dim dungeon, not bright saturated ones.

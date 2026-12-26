@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>테마 전체 보기 — 구역 × 계절</title>
+<style>
+body{background:#14131a;color:#d8d2c4;font:15px/1.6 system-ui,sans-serif;max-width:1040px;margin:20px auto;padding:0 16px}
+h1{font-size:20px;margin:0 0 4px}p{color:#aaa497;margin:4px 0 12px}
+fieldset{border:0;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+legend{float:left;width:52px;color:#8d8779;font-size:13px;padding:0}
+button{background:#22212b;color:#d8d2c4;border:1px solid #3a3846;border-radius:6px;padding:5px 12px;font:inherit;font-size:14px;cursor:pointer}
+button[aria-pressed=true]{background:#c9a24a;color:#14131a;border-color:#c9a24a}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#v{position:relative;width:100%;aspect-ratio:996/732;border:1px solid #333;overflow:hidden;margin-top:10px;container-type:inline-size}
+#v img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#bg{image-rendering:auto!important}
+#tx{position:absolute;left:1.4%;top:6.2%;margin:0;font:1.2cqw/1.58 ui-monospace,Consolas,monospace;color:#cec8b8;white-space:pre}
+#v.light #tx{color:#2a2838}
+small{color:#8d8779}
+</style>
+<h1>테마 전체 보기 — 구역 × 계절 × 시간</h1>
+<p>단추로 구역·계절·시간을 바꿔 보세요. 구역이 주인공이고 계절은 곁들임입니다. 계절을 켜면 위쪽 테두리 밑에 계절 장식이 걸리고, 바닥에 눈·낙엽·풀이 얹히며, 그 계절의 소품이 화면 오른쪽에 놓입니다. 왕좌와 환생은 기존 그림을 바탕으로 다듬은 것을 "지금" 그림과 나란히 두었습니다.</p>
+<fieldset id="fz"><legend>구역</legend></fieldset>
+<fieldset id="fs"><legend>계절</legend></fieldset>
+<fieldset id="ft"><legend>시간</legend></fieldset>
+<fieldset id="fx"><legend>글자</legend></fieldset>
+<div id="v"><img id="bg" alt=""><img id="zd" alt=""><pre id="tx"></pre></div>
+<small id="cap"></small>
+<script>
+const Z=[['dark','기본'],['light','밝은 테마'],['crystal','수정'],['ice','얼음'],['lava','용암'],['moss','이끼'],['throne','왕좌 (지금)'],['throne2','왕좌 (다듬음)'],['astral','환생 (지금)'],['astral2','환생 (다듬음)']];
+const S=[['','끔'],['spring','봄'],['summer','여름'],['autumn','가을'],['halloween','할로윈'],['winter','겨울'],['xmas','크리스마스']];
+const T=[['dawn','새벽'],['day','낮'],['dusk','저녁'],['night','밤']];
+const X=[['1','보임'],['','숨김']];
+const st={z:'dark',s:'',t:'night',x:'1'};
+const $=id=>document.getElementById(id);
+const lines=['$ npm run test','','> pixel-quest@1.3.0 test','> node --test tests/*.test.mjs','','✔ bounty pays glow bait (2.1ms)','✔ fishing grades by rod and float (0.9ms)','✔ camp opens from the status bar (1.4ms)','ℹ tests 189','ℹ pass 189','ℹ fail 0','','$ git status','On branch main','nothing to commit, working tree clean',''];
+$('tx').textContent=Array.from({length:34},(_,k)=>lines[k%lines.length]+(k%5==3?'   src/roles/camp.js: 야영지 창을 다시 그립니다':'')).join('\n');
+function draw(){
+  const bz=st.z.replace('2',''), dz=st.z=='light'?'dark':st.z;
+  $('bg').src=bz=='astral'?'bg-astral.jpg':`bg-${bz}-${st.t}.jpg`;
+  $('zd').src=st.s?`c-${dz}-${st.s}.png`:`z-${dz}.png`;
+  $('tx').style.display=st.x?'':'none';
+  $('v').className=st.z=='light'?'light':'';
+  for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',st[b.dataset.k]==b.dataset.v);
+  $('cap').textContent=(bz=='astral'?'환생 구역은 시간대 바탕이 따로 없습니다. ':'')+(st.z=='light'?'밝은 테마는 기본 구역 장식을 그대로 얹은 것입니다(색 조정 전). ':'');
+}
+for(const [id,k,list] of [['fz','z',Z],['fs','s',S],['ft','t',T],['fx','x',X]])for(const [v,n] of list){const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.dataset.v=v;b.onclick=()=>{st[k]=v;draw()};$(id).append(b)}
+draw();
+</script>

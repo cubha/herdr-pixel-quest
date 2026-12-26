@@ -25,3 +25,9 @@ Winter was the first one and was put together by hand (0.60 0.66 0.82); its `out
 
 Still to do before it goes into the mod: remove the Gemini mark, the light theme, the other zones,
 the five window widths (85–210), the head strip (`cap-*`), and the seam between the two halves.
+
+Added later:
+- `out/deco-winter-xmastone.png` — winter recoloured to the Christmas snow (the first one was too blue).
+- `in/in-props.png`, `p/p-props.txt`, `raw/s-props.png` — one large prop a season;
+  `in/in-minis.png`, `p/p-minis.txt`, `raw/s-minis.png` — small props for spring, summer, autumn, halloween.
+  They are cut out and put on the zones in `art-src/theme-preview/`.
