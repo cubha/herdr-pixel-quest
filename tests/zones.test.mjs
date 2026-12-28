@@ -199,13 +199,13 @@ test("the sanctum has every picture its five stages can ask for, in every box sh
     assert.deepEqual(size("card-l"), [192, 120]);
     if (stars >= 2) { assert.deepEqual(size("corner-br"), [108, 108]); assert.deepEqual(size("edge-h"), [2560, 8]); }
     if (stars >= 3) assert.deepEqual(size("edge-v"), [8, 1600]);
-    // Whatever the clock, the calendar or the settings say: one tablet, one scene per box shape.
+    // Whatever the clock says: one tablet. The scene follows the season, one per box shape.
     for (const phase of ["dawn", "day", "dusk", "night", "none"]) {
       for (const season of ["winter", "xmas", "spring", "summer", "autumn", "halloween", "none"]) {
         for (const bucket of BUCKETS) {
           const a = lookArt({ theme: Z.lookTheme("pixel-quest-astral", stars), phase, season, bucket });
           assert.equal(a.tablet, "mods/pixel-quest/art/look/tablet-astral-none.png");
-          assert.equal(a.deco, `mods/pixel-quest/art/look/deco-astral${stars}-none-${bucket}.png`);
+          assert.equal(a.deco, `mods/pixel-quest/art/look/deco-astral${stars}-${season}-${bucket}.png`);
           assert.equal(a.wall, `mods/pixel-quest/art/zone/astral${stars}/bg-work.png`);
           for (const p of Object.values(a)) assert.ok(has(p), p);
         }
@@ -214,16 +214,16 @@ test("the sanctum has every picture its five stages can ask for, in every box sh
     // The scene is as high as the others' and as wide as its box shape.
     for (const bucket of BUCKETS) assert.deepEqual(pngSize(`mods/pixel-quest/art/look/deco-astral${stars}-none-${bucket}.png`), [Math.round(732 * bucket / 200) * 2, 732]);
   }
-  // 1 tablet + 5 stages x 5 box shapes, no season or time-of-day copies.
+  // 1 tablet + 5 stages x 7 seasons (none and six) x 5 box shapes, no time-of-day copies.
   const look = readdirSync(ROOT + "mods/pixel-quest/art/look").filter((f) => f.includes("astral"));
-  assert.equal(look.length, 26, look.join(" "));
+  assert.equal(look.length, 176, look.join(" "));
 });
 
-test("the sanctum's files weigh well under the 6 MB set for them", async () => {
+test("the sanctum's files stay under 20 MB (whole scenes, one per season: about 100 KB each)", async () => {
   const { readdirSync, statSync } = await import("node:fs");
   const A = ROOT + "mods/pixel-quest/art/";
   let bytes = 0;
   for (const d of ["zone/astral", ...[1, 2, 3, 4, 5].map((s) => `zone/astral${s}`)]) for (const f of readdirSync(A + d)) bytes += statSync(`${A}${d}/${f}`).size;
   for (const f of readdirSync(A + "look").filter((x) => x.includes("astral"))) bytes += statSync(`${A}look/${f}`).size;
-  assert.ok(bytes < 4.5e6, `${(bytes / 1e6).toFixed(2)} MB`);
+  assert.ok(bytes < 20e6, `${(bytes / 1e6).toFixed(2)} MB`);
 });

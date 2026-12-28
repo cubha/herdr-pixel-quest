@@ -28,3 +28,7 @@ floor strip of their own); the small props are about 20 cells tall, more than th
 - `look_mk.py <mods/pixel-quest/art/look>` writes `deco-<zone>-<season>-<bucket>.png` for the five box
   shapes. The light look uses the dark zone's art; its snow is shaded blue-grey to show on pale stone.
 - Not in the mod yet: the reborn sanctum (only stage 3 is redrawn), the sidebar's cap and pile strips.
+- v1.3.2: the sanctum of stars follows the season too. `look_mk.py` lays the season's hanging strip and
+  props over each shipped stage scene (`deco-astral<1..5>-none-<bucket>.png`), without touching its
+  floor, and writes `deco-astral<n>-<season>-<bucket>.png`. The scenes themselves are the shipped ones;
+  the redrawn stage 3 (`z-astral2.png`) is still a mockup.

@@ -537,8 +537,8 @@ export async function applyLook() {
     const test = shared("pq.lookTest") ?? {};
     if (test.phase) now.phase = test.phase;
     if (test.season) now.season = test.season;
-    // The sanctum of stars has neither (look.js timeless), whatever the settings or a try say.
-    if (timeless(theme)) now.phase = now.season = "none";
+    // The sanctum of stars has no time of day (look.js timeless), whatever the settings or a try say.
+    if (timeless(theme)) now.phase = "none";
     const path = `${appHome()}/layouts/${name}.json`;
     const text = await readTextFile(path);
     if (!text) return;

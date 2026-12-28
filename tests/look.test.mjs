@@ -201,13 +201,13 @@ test("the big panel: the portrait at a whole multiple that fits the sidebar, the
   assert.equal(L.heroPx(undefined, 268), L.HERO_PX.open);
 });
 
-test("the sanctum of stars is outside the clock and the calendar: one scene per stage and box shape", () => {
+test("the sanctum of stars is outside the clock but follows the season: one scene per stage, season and box shape", () => {
   for (const t of ["astral1", "astral3", "astral5"]) assert.equal(L.timeless(t), true, t);
   for (const t of ["dark", "light", "ice", "moss", "astral", "astral0", "astral6", undefined]) assert.equal(L.timeless(t), false, String(t));
   const a = L.lookArt({ theme: "astral3", phase: "night", season: "xmas", bucket: 170 });
   assert.deepEqual(a, {
     tablet: "mods/pixel-quest/art/look/tablet-astral-none.png",
-    deco: "mods/pixel-quest/art/look/deco-astral3-none-170.png",
+    deco: "mods/pixel-quest/art/look/deco-astral3-xmas-170.png",
     wall: "mods/pixel-quest/art/zone/astral3/bg-work.png",
   });
   // The other zones still follow the phase and the season, and have no wall of their own.

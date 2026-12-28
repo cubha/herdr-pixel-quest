@@ -15,11 +15,14 @@ def shade(im):                                 # 밝은 테마: 흰 눈이 밝�
     return im
 for b in BUCKETS:
     comp.W=int(round(732*b/100/2))               # 칸 수 = 폭 px / 2
-    for key in sys.argv[2:] or ZONE:
+    for key in [k for k in sys.argv[2:] if k in ZONE] or ([] if sys.argv[2:] else ZONE):
         z=ZONE[key]
         for s in ['none']+comp.SS:
             im=comp.cells(f'z-{z}.png') if s=='none' else comp.comp(z,s,True)
             if key=='light' and s in comp.SNOW: im=shade(im)
             im=im.resize((comp.W*2,732),Image.NEAREST)
             im.save(f'{out}/deco-{key}-{s}-{b}.png',optimize=True)
+    for n in range(1,6):                       # 별의 성소: 배포된 단계별 통짜 그림 위에 계절 매달림과 소품만 얹는다
+        comp.ZSRC[f'astral{n}']=f'{out}/deco-astral{n}-none-{b}.png'
+        for s in comp.SS: comp.comp(f'astral{n}',s,True).convert('RGB').resize((comp.W*2,732),Image.NEAREST).save(f'{out}/deco-astral{n}-{s}-{b}.png',optimize=True)
     print(b,comp.W*2)

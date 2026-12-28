@@ -103,15 +103,15 @@ export function heroPx(v, sideW) {
   return mode === "big" && canBig(sideW) ? heroBig(sideW).px : HERO_PX.open;
 }
 
-/** The sanctum of stars (themes astral1..astral5) is a night sky outside the clock and the
- *  calendar: no time of day, no season, whatever the settings say. */
+/** The sanctum of stars (themes astral1..astral5) is a night sky outside the clock: no
+ *  time of day, whatever the settings say. The season still hangs its things over the scene. */
 export const timeless = (theme) => /^astral[1-5]$/.test(String(theme));
 
 /** The art for a look: { tablet, deco, wall } (wall: the light layout's outer wall or the
  *  sanctum's outer night, else null). */
 export function lookArt({ theme, phase, season, bucket }) {
-  // The sanctum: the whole scene is the decoration (one per stage and box shape), the tablet a plain night.
-  if (timeless(theme)) return { tablet: `${LOOK}/tablet-astral-none.png`, deco: `${LOOK}/deco-${theme}-none-${bucket}.png`, wall: `${ART}/zone/${theme}/bg-work.png` };
+  // The sanctum: the whole scene is the decoration (one per stage, season and box shape), the tablet a plain night.
+  if (timeless(theme)) return { tablet: `${LOOK}/tablet-astral-none.png`, deco: `${LOOK}/deco-${theme}-${season}-${bucket}.png`, wall: `${ART}/zone/${theme}/bg-work.png` };
   const light = theme === "light";
   const dim = light && phase !== "day" && phase !== "none";
   return {

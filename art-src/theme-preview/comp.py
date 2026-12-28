@@ -17,7 +17,10 @@ def fit(im):                                   # 창 폭 맞추기: 가운데 �
     out.paste(im.crop((317-a,0,317,366)).transpose(Image.FLIP_LEFT_RIGHT),(317,0))
     out.paste(im.crop((317-b,0,317,366)),(317+a,0))
     out.paste(im.crop((317,0,498,366)),(317+g,0)); return out
-def cells(p): return fit(Image.open(p).convert('RGBA').resize((498,366),Image.NEAREST))
+def cells(p):
+    im=Image.open(p).convert('RGBA')
+    if im.width==W*2 and W!=498: return im.resize((W,366),Image.NEAREST)   # 이미 그 폭으로 그려진 그림(환생)
+    return fit(im.resize((498,366),Image.NEAREST))
 lum=lambda p:(p[0]*3+p[1]*6+p[2])/10
 def height(im,x,th=0,lim=70):
     a=im.getchannel('A')
@@ -33,6 +36,7 @@ def depth(im,x):
     while d<40 and a.getpixel((x,19+d)): d+=1
     return d
 SNOW={'winter','xmas'}
+ZSRC={}                                        # 구역 그림을 다른 파일에서 읽을 때(look_mk의 환생 단계)
 MINI={'spring':((1,2),(5,6,5)),'summer':((1,4),(5,6,5)),'autumn':((2,4),(5,6,5)),'halloween':((3,4),(5,5,5))}   # (바닥, 매달림)
 def drop(im,pts):
     for q in pts: im.putpixel(q,(0,0,0,0))
@@ -51,7 +55,7 @@ def dark_blobs(im):                            # 계절 그림에 원래 있던 
     return res
 def comp(z,s,dst=None):
     d=W-498
-    zi=cells(f'z-{z}.png'); si=cells(f's-{s}.png'); full='astral' in z; th=220 if z=='throne' else 0
+    zi=cells(ZSRC.get(z,f'z-{z}.png')); si=cells(f's-{s}.png'); full='astral' in z; th=220 if z=='throne' else 0
     hz=[height_lum(zi,x) if full else height(zi,x,th) for x in range(W)]; hs=[height(si,x) for x in range(W)]
     rim=1 if full else sorted(depth(zi,x) for x in range(W))[W//4]
     floor=sorted(hz[100:W-98])[(W-198)//2]; thin=floor<=4 and not full          # 왕좌: 바닥이 금선뿐이라 계절 띠가 그대로 드러난다
@@ -75,7 +79,7 @@ def comp(z,s,dst=None):
             if max(q[1] for q in f)<183: drop(out,f)
     heap=next((x for x in range(380+d,W) if hz[x]>floor+6),W)
     pr=Image.open(f'prop-{s}.png').convert('RGBA'); px=heap-pr.width+2 if heap<W else W-pr.width-4
-    if full: px=300
+    if full: px=300+d
     py=366-max(hz[px+pr.width//2],1)-pr.height+2
     out.alpha_composite(pr,(px,py))
     if s in MINI:                                                     # 그 계절임을 알려 주는 작은 소품: 글자가 덜 가는 오른쪽 반에만
