@@ -219,11 +219,11 @@ test("the sanctum has every picture its five stages can ask for, in every box sh
   assert.equal(look.length, 176, look.join(" "));
 });
 
-test("the sanctum's files stay under 20 MB (whole scenes, one per season: about 100 KB each)", async () => {
+test("the sanctum's files stay under 26 MB (whole scenes, one per season; the detailed sand field makes them about 120 KB each)", async () => {
   const { readdirSync, statSync } = await import("node:fs");
   const A = ROOT + "mods/pixel-quest/art/";
   let bytes = 0;
   for (const d of ["zone/astral", ...[1, 2, 3, 4, 5].map((s) => `zone/astral${s}`)]) for (const f of readdirSync(A + d)) bytes += statSync(`${A}${d}/${f}`).size;
   for (const f of readdirSync(A + "look").filter((x) => x.includes("astral"))) bytes += statSync(`${A}look/${f}`).size;
-  assert.ok(bytes < 20e6, `${(bytes / 1e6).toFixed(2)} MB`);
+  assert.ok(bytes < 26e6, `${(bytes / 1e6).toFixed(2)} MB`);
 });

@@ -79,15 +79,16 @@ def comp(z,s,dst=None):
             if max(q[1] for q in f)<183: drop(out,f)
     heap=next((x for x in range(380+d,W) if hz[x]>floor+6),W)
     pr=Image.open(f'prop-{s}.png').convert('RGBA'); px=heap-pr.width+2 if heap<W else W-pr.width-4
-    if full: px=300+d
-    py=366-max(hz[px+pr.width//2],1)-pr.height+2
+    if full: px=min(range(max(4,230+d),340+d),key=lambda x:(max(hz[x:x+pr.width])-min(hz[x:x+pr.width]),abs(x-300-d)))   # 수정 무리를 피해 가장 고른 모래 위에
+    py=366-max(sorted(hz[px:px+pr.width])[pr.width//4] if full else hz[px+pr.width//2],1)-pr.height+2   # 환생: 수정 꼭대기가 아니라 모래 높이에
     out.alpha_composite(pr,(px,py))
     if s in MINI:                                                     # 그 계절임을 알려 주는 작은 소품: 글자가 덜 가는 오른쪽 반에만
         fl,hg=MINI[s]
         for k,x in zip(fl,(236+d,322+d)):
             if x<8: continue
             m=Image.open(f'mini-{s}-{k}.png').convert('RGBA')
-            if x+m.width<px-2 or x>px+pr.width+2: out.alpha_composite(m,(x,366-max(hz[x+m.width//2],1)-m.height+2))
+            if full: x=min(range(max(8,x-34),x+35),key=lambda u:(not(u+m.width<px-2 or u>px+pr.width+2),max(hz[u:u+m.width])-min(hz[u:u+m.width]),abs(u-x)))   # 수정 위에 얹히지 않게
+            if x+m.width<px-2 or x>px+pr.width+2: out.alpha_composite(m,(x,366-max(sorted(hz[x:x+m.width])[m.width//4] if full else hz[x+m.width//2],1)-m.height+2))
         for k,x in zip(hg,(262+d,350+d,436+d)):
             if x<8: continue
             m=Image.open(f'mini-{s}-{k}.png').convert('RGBA'); tops=[i for i in range(m.width) if m.getpixel((i,0))[3]]

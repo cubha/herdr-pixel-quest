@@ -1,0 +1,8 @@
+The attached picture is pixel art of the bottom left part of a starlit astral realm: a dark starry sky with a faint purple milky way, and a low field of star-ground along the bottom. The canvas is a grid of 249x166 square cells, each cell 6x6 screen pixels.
+Redraw THIS SAME picture. Keep the sky, the stars and every position exactly as they are. Change ONLY the ground at the bottom (the far ridge and the pale field in front of it): keep its outline and height exactly, but paint it as a beautiful, detailed field of pale star-sand in high-quality 16-bit pixel art like a polished modern indie game:
+- gentle dunes with long wind ripples that follow the slope, each ripple a thin lighter line with a darker line under it;
+- a clear bright rim light along the top edge of the field, and a softer, darker, bluer far ridge behind it with its own thin rim;
+- three or four tones of slate blue from light on the dune tops to dark in the hollows, in clean clusters of pixels, not random noise and not checkerboard dither;
+- a few half-buried stones of different sizes with a light top and a dark side, small pebbles, and a few tiny pale teal crystal chips lying in the sand;
+- sparse tiny glowing teal specks.
+Use only navy blue, slate blue, pale blue-grey, teal and white. Keep every art pixel exactly ONE grid cell (6x6 screen pixels), crisp squares, no blur, no anti-aliasing, no gradients, no glow halo. Do not add anything else: no plants, no new large objects, no letters, no frame.
