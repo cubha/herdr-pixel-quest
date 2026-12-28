@@ -142,13 +142,16 @@ export default class Camp {
   }
 
   // ---- 야영지 (the first view) ----
-  hub(u) {
+  hub(u, h) {
     const e = eco();
+    // The player's own hero by the fire: rank x sex, like the one at the water.
+    const hk = `${h.sex}${RANKS.findIndex((r) => r.key === h.shown) + 1}`, hf = A.fire[hk] ? hk : "m1", fr = A.fire[hf];
     const own = e.pet ? e.pets[e.pet] : null, pk = e.pet ? `${e.pet}-${petStage(e.pet, own)}` : null, ps = pk ? A.pet[pk] : null;
     const ready = B.claimable(e, new Date());
     const board = (cx) => this.go("board", cx), water = (cx) => this.go("water", cx);
     return div().relative().w(u(W)).h(u(H)).overflow_hidden().bg(P.ink)
-      .child(pic(u, "camp/hub", W, H).absolute().top(0).left(0))
+      .child(pic(u, "camp/hub2", W, H).absolute().top(0).left(0))
+      .child(pic(u, `camp/fire-${hf}`, fr.size[0] * 2, fr.size[1] * 2).absolute().left(u(fr.at[0] * 2)).top(u(fr.at[1] * 2)))
       .when(Boolean(ps), (el) => el.child(pic(u, `camp/pet-${pk}`, ps[0] * 2, ps[1] * 2).absolute().left(u(A.petAt[0] * 2 - ps[0])).top(u((A.petAt[1] - ps[1]) * 2))))
       .child(this.spot(u, "camp-at-fire", 262, 190, 86, 76, { tip: "모닥불: 펫 돌보기는 다음 배포에서 열립니다." }))
       .child(this.spot(u, "camp-at-stairs", 16, 96, 80, 170, { tip: "던전 계단: 아직 잠겨 있습니다. 미니 던전은 뒤 배포에서 열립니다." }))
@@ -316,7 +319,7 @@ export default class Camp {
       .child(div().flex_1())
       .child(div().min_w(0).truncate().child(this.hint ? small(u, this.hint, P.done)
         : small(u, out.length ? `원정 중: ${out.slice(0, 3).join(", ")}${out.length > 3 ? ` 외 ${out.length - 3}명` : ""}` : "원정 중인 동료가 없습니다.", P.muted)));
-    const scene = v === "water" ? this.water(u, h) : v === "dex" ? this.dex(u) : v === "shop" ? this.shop(u) : v === "board" ? this.board(u) : this.hub(u);
+    const scene = v === "water" ? this.water(u, h) : v === "dex" ? this.dex(u) : v === "shop" ? this.shop(u) : v === "board" ? this.board(u) : this.hub(u, h);
     // An agent waits for input: the red line over the scene's top, with the way there.
     const back = waiting ? h_flex().id("camp-back").absolute().top(0).left(0).right(0).h(u(24)).px(u(8)).gap(u(8)).items_center().bg("#8a1a1a")
       .child(div().flex_1().min_w(0).truncate().child(small(u, `원정대가 돌아왔습니다. ${josa(name(waiting), "이/가")} 입력을 기다립니다.`, "#fff4e0")))

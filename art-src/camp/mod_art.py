@@ -16,7 +16,12 @@ def save(im, name): x2(im).save(OUT + name + '.png'); return [im.width, im.heigh
 def rgba(p): return Image.open(A + p).convert('RGBA')
 
 D = {}
-D['scene'] = save(Image.open(A + 'wide/camp-1x.png').convert('RGB'), 'hub')
+D['scene'] = save(Image.open(A + 'wide/camp-nohero-1x.png').convert('RGB'), 'hub2')   # hub/mk.py: the painted-in hero taken out (hub2: Herdr keeps a picture by its path)
+# The ten heroes by the fire (heroes/campfire), each with its near foot corner at (128, 132).
+D['fire'] = {}
+for n in [s + str(k) for s in 'mf' for k in range(1, 6)]:
+    size = save(rgba(f'heroes/campfire/sit-{n}.png'), f'fire-{n}')
+    D['fire'][n] = {'size': size, 'at': [128 - size[0], 132 - size[1]]}
 save(Image.open(A + 'wide/water-1x.png').convert('RGB'), 'water')
 D['petAt'] = [54 + 135, 72 + 60]     # a pet's feet: centred on this column, standing on this row
 
