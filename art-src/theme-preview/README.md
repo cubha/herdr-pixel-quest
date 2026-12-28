@@ -15,3 +15,16 @@ with the buttons. "Throne (refined)" and "Reborn (refined)" are the new mockups 
 
 Known flaws: with a season on, throne and reborn get an 8-cell season strip at the bottom (they have no
 floor strip of their own); the small props are about 20 cells tall, more than the 3–8 cell rule.
+
+## Third pass (v1.3.1): into the mod
+
+- Props were asked for again on the same grid ("every prop one connected piece, stems at least one cell":
+  `art-src/seasons/raw/s-minis2.png`, `s-props2.png`) and are read by the most common colour in each
+  cell (`props_mk.py`), so thin stems no longer vanish. The winter prop is now a snowman.
+- `float.py` finds pieces that touch nothing; `fix_z.py` clears crumbs and small holes in the zone art;
+  `astral_edge.py` replaces the black outline around the reborn crystals with dark teal.
+- `comp.py` takes a width (`comp.W`, in cells): the plain middle (cells 130–317) is cut out for narrow
+  boxes or mirrored out for wide ones, so both corners stay whole.
+- `look_mk.py <mods/pixel-quest/art/look>` writes `deco-<zone>-<season>-<bucket>.png` for the five box
+  shapes. The light look uses the dark zone's art; its snow is shaded blue-grey to show on pale stone.
+- Not in the mod yet: the reborn sanctum (only stage 3 is redrawn), the sidebar's cap and pile strips.

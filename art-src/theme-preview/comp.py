@@ -4,7 +4,20 @@
 #  소품: 따로 받은 독립 소품(prop-<season>.png)을 구역 더미 왼쪽 바닥에 세운다
 import sys
 from PIL import Image
-def cells(p): return Image.open(p).convert('RGBA').resize((498,366),Image.NEAREST)
+from float import floats
+W=498
+def fit(im):                                   # 창 폭 맞추기: 가운데 민자 구간(130~317칸)을 잘라 내거나 거울로 이어 붙여 늘린다
+    g=W-498
+    if g==0: return im
+    out=Image.new('RGBA',(W,366),(0,0,0,0))
+    if g<0:
+        out.paste(im.crop((0,0,317+g,366)),(0,0)); out.paste(im.crop((317,0,498,366)),(317+g,0)); return out
+    a=(g+1)//2; b=g-a
+    out.paste(im.crop((0,0,317,366)),(0,0))
+    out.paste(im.crop((317-a,0,317,366)).transpose(Image.FLIP_LEFT_RIGHT),(317,0))
+    out.paste(im.crop((317-b,0,317,366)),(317+a,0))
+    out.paste(im.crop((317,0,498,366)),(317+g,0)); return out
+def cells(p): return fit(Image.open(p).convert('RGBA').resize((498,366),Image.NEAREST))
 lum=lambda p:(p[0]*3+p[1]*6+p[2])/10
 def height(im,x,th=0,lim=70):
     a=im.getchannel('A')
@@ -21,32 +34,73 @@ def depth(im,x):
     return d
 SNOW={'winter','xmas'}
 MINI={'spring':((1,2),(5,6,5)),'summer':((1,4),(5,6,5)),'autumn':((2,4),(5,6,5)),'halloween':((3,4),(5,5,5))}   # (바닥, 매달림)
-def comp(z,s):
+def drop(im,pts):
+    for q in pts: im.putpixel(q,(0,0,0,0))
+def dark_blobs(im):                            # 계절 그림에 원래 있던 검은 박쥐·거미(어두운 바탕에서 얼룩으로 보인다)
+    px=im.load(); seen=set(); res=[]
+    dk=lambda x,y: px[x,y][3] and lum(px[x,y])<52
+    for y0 in range(19,90):
+        for x0 in range(W):
+            if (x0,y0) in seen or not dk(x0,y0): continue
+            st=[(x0,y0)]; seen.add((x0,y0)); c=[]
+            while st:
+                x,y=st.pop(); c.append((x,y))
+                for u,v in ((x-1,y),(x+1,y),(x,y-1),(x,y+1)):
+                    if 0<=u<W and 19<=v<90 and (u,v) not in seen and dk(u,v): seen.add((u,v)); st.append((u,v))
+            if len(c)>=12: res.append(c)
+    return res
+def comp(z,s,dst=None):
+    d=W-498
     zi=cells(f'z-{z}.png'); si=cells(f's-{s}.png'); full='astral' in z; th=220 if z=='throne' else 0
-    hz=[height_lum(zi,x) if full else height(zi,x,th) for x in range(498)]; hs=[height(si,x) for x in range(498)]
-    rim=1 if full else sorted(depth(zi,x) for x in range(498))[120]
-    out=Image.new('RGBA',(498,366),(0,0,0,0)); top=si.crop((0,0,498,183))
+    hz=[height_lum(zi,x) if full else height(zi,x,th) for x in range(W)]; hs=[height(si,x) for x in range(W)]
+    rim=1 if full else sorted(depth(zi,x) for x in range(W))[W//4]
+    floor=sorted(hz[100:W-98])[(W-198)//2]; thin=floor<=4 and not full          # 왕좌: 바닥이 금선뿐이라 계절 띠가 그대로 드러난다
+    out=Image.new('RGBA',(W,366),(0,0,0,0)); top=si.crop((0,0,W,183))
+    if s=='halloween':
+        for b in dark_blobs(top): drop(top,b)
+    pad=Image.new('RGBA',(W,366),(0,0,0,0)); pad.alpha_composite(top)
+    for f in floats(pad): drop(top,f)                                    # 테두리와 떨어져 떠 있는 낱 조각
+    if full and s=='halloween': top=Image.merge('RGBA',[ch.point(lambda v:min(255,int(v*1.5+18))) for ch in top.split()[:3]]+[top.getchannel('A')])   # 밤하늘에 묻혀서 밝힌다
     if not full: out.alpha_composite(top,(0,max(0,rim-1)))
-    band=si.crop((0,366-8,498,366)); out.alpha_composite(band,(0,366-8))   # 계절 바닥은 띠 높이(8칸)까지만
+    bh=5 if thin else 8
+    band=si.crop((0,366-bh,W,366))
+    if not thin: out.alpha_composite(band,(0,366-bh))                   # 계절 바닥은 띠 높이까지만 구역 뒤에
     out.alpha_composite(zi)
+    if thin:                                                            # 왕좌는 띠를 얇게, 평평한 바닥에서만 금선 앞에 깐다
+        for x in range(W):
+            if hz[x]<=floor+2: out.alpha_composite(band.crop((x,0,x+1,bh)),(x,366-bh))
     if full: out.alpha_composite(top,(0,2))
-    floor=sorted(hz[100:400])[150]; heap=next((x for x in range(380,498) if hz[x]>floor+6),498)
-    pr=Image.open(f'prop-{s}.png').convert('RGBA'); px=heap-pr.width+2 if heap<498 else 498-pr.width-4
+    if not full:
+        for f in floats(out):
+            if max(q[1] for q in f)<183: drop(out,f)
+    heap=next((x for x in range(380+d,W) if hz[x]>floor+6),W)
+    pr=Image.open(f'prop-{s}.png').convert('RGBA'); px=heap-pr.width+2 if heap<W else W-pr.width-4
     if full: px=300
     py=366-max(hz[px+pr.width//2],1)-pr.height+2
     out.alpha_composite(pr,(px,py))
     if s in MINI:                                                     # 그 계절임을 알려 주는 작은 소품: 글자가 덜 가는 오른쪽 반에만
         fl,hg=MINI[s]
-        for k,x in zip(fl,(236,322)):
+        for k,x in zip(fl,(236+d,322+d)):
+            if x<8: continue
             m=Image.open(f'mini-{s}-{k}.png').convert('RGBA')
-            if x+m.width<px-2 or full: out.alpha_composite(m,(x,366-max(hz[x+m.width//2],1)-m.height+2))
-        for k,x in zip(hg,(262,350,436)):
-            m=Image.open(f'mini-{s}-{k}.png').convert('RGBA'); out.alpha_composite(m,(x,19+(2 if full else rim-1)))
-    plain=[x for x in range(30,240) if 3<=hs[x]<=8]; t=3 if s in SNOW else 4; sink=1 if s in SNOW else 2
-    for x in range(498):
-        if hz[x]==0 or full or (hz[x]>floor+4 and s not in SNOW): continue   # 환생은 결정·나무 둔덕을 건드리지 않는다
-        sx=plain[x%len(plain)]
+            if x+m.width<px-2 or x>px+pr.width+2: out.alpha_composite(m,(x,366-max(hz[x+m.width//2],1)-m.height+2))
+        for k,x in zip(hg,(262+d,350+d,436+d)):
+            if x<8: continue
+            m=Image.open(f'mini-{s}-{k}.png').convert('RGBA'); tops=[i for i in range(m.width) if m.getpixel((i,0))[3]]
+            out.alpha_composite(m,(x,19+(2 if full else max(1,min(depth(zi,x+i) for i in tops)-2))))   # 꼭지가 테두리에 2칸 물리게
+    plain=[x for x in range(30,130) if 3<=hs[x]<=8]; t=3 if s in SNOW else 4; sink=1 if s in SNOW else 2
+    for x in range(W):
+        if hz[x]==0 or full or thin and hz[x]<=floor+2: continue      # 환생은 결정·나무 둔덕을 건드리지 않는다
+        onheap=hz[x]>floor+4
+        if onheap and s not in SNOW: continue
+        if onheap and hz[x]>max(hz[max(0,x-3)],hz[min(W-1,x+3)])+6: continue   # 가는 기둥 꼭대기에는 눈을 얹지 않는다
+        sx=plain[x%len(plain)]                                        # 바닥과 더미 위 눈은 같은 두께·같은 깊이(층이 이어지게; 사용자가 확정한 모양)
         out.alpha_composite(si.crop((sx,366-hs[sx],sx+1,366-hs[sx]+t)),(x,366-hz[x]-t+sink+1))
+    if not full:                                                      # 어디에도 붙지 않고 떠 있는 부스러기는 걷는다
+        for f in floats(out):
+            if len(f)<=14: drop(out,f)
+            else: print('  float',z,s,min(f),len(f))
+    if dst: return out
     out.resize((996,732),Image.NEAREST).save(f'c-{z}-{s}.png')
 SS=['spring','summer','autumn','halloween','winter','xmas']
 ZZ=['dark','crystal','ice','lava','moss','throne','throne2','astral','astral2']
