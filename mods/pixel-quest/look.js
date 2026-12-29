@@ -40,6 +40,10 @@ export function bucketOf(w, h) {
   return BUCKETS.reduce((best, b) => (Math.abs(Math.log(b / 100) - r) < Math.abs(Math.log(best / 100) - r) ? b : best), USUAL);
 }
 
+/** Whether the look must be written again before the minute's tick: the window has just become
+ *  active (an inactive one keeps the file's shape, kit.js applyLook), or the last write failed. */
+export const lookDue = (active, wasActive, failed) => Boolean(failed || (active && !wasActive));
+
 // The work column holds the tab bar (42), the season's ledge (8) and the status block (44:
 // the spacer under the work body 8, the sill 8 and the bar 28, drawn by the status role so
 // the pet's marks can stand above its head); the work body pads 8 at the sides and between

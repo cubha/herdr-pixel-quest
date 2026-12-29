@@ -14,7 +14,7 @@ import { settings, theme, shared, setShared, openOverlay, run, watchFolder, appH
 import { FACES, BASE, ROWS, autoPool, faceLevel, bestAfter, progressAt, pick, TALL_FRAMES } from "./progress.js";
 import { renameSpec } from "./dialogs.js";
 import { read as readEco, fmt, medalGold, medalPet, medalZone } from "./economy.js";
-import { lookNow, lookArt, layoutWith, panelState, mainArea, bucketOf, dim, sidebarW, heroPx, timeless } from "./look.js";
+import { lookNow, lookArt, layoutWith, panelState, mainArea, bucketOf, lookDue, dim, sidebarW, heroPx, timeless } from "./look.js";
 import { zoneOf, lookTheme, paletteOf, artOf, DRAWN, DRESS, ASTRAL_FRAME } from "./zones.js";
 import { readHero, rankNow, layers, icon as gearArt, PORTRAIT } from "./gear.js";
 import { readReborn, reborn, settle, mult, canReborn } from "./reborn.js";
@@ -515,6 +515,15 @@ export function openUpdate(notes = false) {
 // shown Pixel Quest layout, only when something changed.
 const box = { vw: 0, vh: 0, workW: 0 };
 let busy = false, again = false;
+let lookFailed = false, wasActive = true;
+/** The status bar's tick asks: apply the look again now? (look.js lookDue: the window came
+ *  back to the front with another window's shape in the file, or a write failed.) */
+export function lookAgain() {
+  const active = hwin()?.active !== false;
+  const due = lookDue(active, wasActive, lookFailed);
+  wasActive = active; lookFailed = false;
+  return due;
+}
 
 /** The status bar reports the window and the work column (render / on_size_change). */
 export function lookBox(next) {
@@ -559,7 +568,7 @@ export async function applyLook() {
     const focus = timeless(theme) ? paletteOf("astral", stars).f2 : undefined;
     const next = layoutWith(text, { art, fontSize: Number(shared("pq.font_size")) || undefined, panelColor, heroPx: heroPx(shared("pq.hero"), sidebarW(file, state)), focus });
     if (next && next !== text) await writeTextFile(path, next, text);
-  } catch { /* a stale read (someone else wrote the file): the next tick tries again */ } finally {
+  } catch { lookFailed = true; /* a stale read (someone else wrote the file): the next tick tries again (lookAgain) */ } finally {
     busy = false;
     if (again) { again = false; applyLook(); }
   }

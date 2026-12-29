@@ -233,3 +233,10 @@ test("the sanctum's layout text: the stage's scene, outer night and focused pane
   // Without a focus color (every other zone) the pane's border is left as written.
   assert.equal(find(JSON.parse(L.layoutWith(file, { art: L.lookArt({ theme: "ice", phase: "none", season: "none", bucket: 136 }) })), "main").content.pane.focus.color, "#d8ac4e");
 });
+
+test("the look is written again when the window comes back to the front or a write failed", () => {
+  assert.equal(L.lookDue(true, false, false), true);    // just became active
+  assert.equal(L.lookDue(true, true, false), false);    // still active: the usual ticks do
+  assert.equal(L.lookDue(false, true, false), false);   // went to the back: keeps the file's shape
+  assert.equal(L.lookDue(false, false, true), true);    // a failed write is tried again
+});

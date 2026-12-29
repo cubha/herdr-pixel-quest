@@ -40,7 +40,7 @@
 import { div, svg } from "gpui-kit";
 import { h_flex, v_flex, Popup } from "gpui-base";
 import { spaces, agents, panes, run, window, keys, shared, setShared, openOverlay, closeOverlay, nextCommand, readTextFile, appHome, watchFolder, notify, exec, checking } from "herdr";
-import { P, unit, root, small, button, pic, texture, cells, usageWindow, span, USAGE_FILE, watchUsage, lvInfo, best, quests, openJournal, openCamp, openPalette, openSettings, openGoto, openRename, openHelp, applyLook, lookBox, tryLook, veil, eco, setEco, openShop, openHero, coin, announce, openUpdate, updateState, zoneNow, reb, shard, expText, ART } from "../kit.js";
+import { P, unit, root, small, button, pic, texture, cells, usageWindow, span, USAGE_FILE, watchUsage, lvInfo, best, quests, openJournal, openCamp, openPalette, openSettings, openGoto, openRename, openHelp, applyLook, lookAgain, lookBox, tryLook, veil, eco, setEco, openShop, openHero, coin, announce, openUpdate, updateState, zoneNow, reb, shard, expText, ART } from "../kit.js";
 import * as U from "../update.js";
 import { oldLevel, levelOf, progressAt, pushLog, pick, equipables } from "../progress.js";
 import * as E from "../economy.js";
@@ -83,7 +83,7 @@ export default class Status {
       cx.notify(); this.dirty = true;
       if (resting) { resting = false; dir = `${appHome()}/layouts/.state`; watch(cx); }
     });
-    cx.timer.every(700, () => { if (this.dirty) { this.dirty = false; applyLook(); } });
+    cx.timer.every(700, () => { const due = lookAgain(); if (this.dirty || due) { this.dirty = false; applyLook(); } });
     // Claude usage: pixel-quest-usage.json in the app folder (tools/pq-usage.js writes it).
     this.usage = null;
     const load = (cx) => cx.spawn(async (cx) => {
