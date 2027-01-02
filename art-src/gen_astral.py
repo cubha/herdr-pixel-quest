@@ -10,7 +10,7 @@ each box shape (look.js BUCKETS): its galaxy band runs corner to corner and cann
 
 Into mods/pixel-quest/art (N = the stage, 1..5):
   look/tablet-astral-none.png            the plain night behind the scene (one for all stages)
-  look/deco-astralN-none-<bucket>.png    the whole scene, opaque
+  look/deco-sanctumN-none-<bucket>.png    the whole scene, opaque
   zone/astralN/bg-work.png               the outer night (nebula, aurora), one px per dot (640 x 400:
                                          it only shows in the gaps between the frames)
   zone/astralN/strip-top.png strip.png   the top wall (aurora hanging) / the other wall bands (the

@@ -205,17 +205,17 @@ test("the sanctum has every picture its five stages can ask for, in every box sh
         for (const bucket of BUCKETS) {
           const a = lookArt({ theme: Z.lookTheme("pixel-quest-astral", stars), phase, season, bucket });
           assert.equal(a.tablet, "mods/pixel-quest/art/look/tablet-astral-none.png");
-          assert.equal(a.deco, `mods/pixel-quest/art/look/deco-astral${stars}-${season}-${bucket}.png`);
+          assert.equal(a.deco, `mods/pixel-quest/art/look/deco-sanctum${stars}-${season}-${bucket}.png`);
           assert.equal(a.wall, `mods/pixel-quest/art/zone/astral${stars}/bg-work.png`);
           for (const p of Object.values(a)) assert.ok(has(p), p);
         }
       }
     }
     // The scene is as high as the others' and as wide as its box shape.
-    for (const bucket of BUCKETS) assert.deepEqual(pngSize(`mods/pixel-quest/art/look/deco-astral${stars}-none-${bucket}.png`), [Math.round(732 * bucket / 200) * 2, 732]);
+    for (const bucket of BUCKETS) assert.deepEqual(pngSize(`mods/pixel-quest/art/look/deco-sanctum${stars}-none-${bucket}.png`), [Math.round(732 * bucket / 200) * 2, 732]);
   }
   // 1 tablet + 5 stages x 7 seasons (none and six) x 5 box shapes, no time-of-day copies.
-  const look = readdirSync(ROOT + "mods/pixel-quest/art/look").filter((f) => f.includes("astral"));
+  const look = readdirSync(ROOT + "mods/pixel-quest/art/look").filter((f) => /astral|sanctum/.test(f));
   assert.equal(look.length, 176, look.join(" "));
 });
 
@@ -224,6 +224,6 @@ test("the sanctum's files stay under 26 MB (whole scenes, one per season; the de
   const A = ROOT + "mods/pixel-quest/art/";
   let bytes = 0;
   for (const d of ["zone/astral", ...[1, 2, 3, 4, 5].map((s) => `zone/astral${s}`)]) for (const f of readdirSync(A + d)) bytes += statSync(`${A}${d}/${f}`).size;
-  for (const f of readdirSync(A + "look").filter((x) => x.includes("astral"))) bytes += statSync(`${A}look/${f}`).size;
+  for (const f of readdirSync(A + "look").filter((x) => /astral|sanctum/.test(x))) bytes += statSync(`${A}look/${f}`).size;
   assert.ok(bytes < 26e6, `${(bytes / 1e6).toFixed(2)} MB`);
 });

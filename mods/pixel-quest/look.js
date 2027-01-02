@@ -115,7 +115,8 @@ export const timeless = (theme) => /^astral[1-5]$/.test(String(theme));
  *  sanctum's outer night, else null). */
 export function lookArt({ theme, phase, season, bucket }) {
   // The sanctum: the whole scene is the decoration (one per stage, season and box shape), the tablet a plain night.
-  if (timeless(theme)) return { tablet: `${LOOK}/tablet-astral-none.png`, deco: `${LOOK}/deco-${theme}-${season}-${bucket}.png`, wall: `${ART}/zone/${theme}/bg-work.png` };
+  // Named sanctum<n>, not astral<n>: Herdr caches a picture by its path, so a redrawn scene needs a new name to show without a restart.
+  if (timeless(theme)) return { tablet: `${LOOK}/tablet-astral-none.png`, deco: `${LOOK}/deco-${theme.replace("astral", "sanctum")}-${season}-${bucket}.png`, wall: `${ART}/zone/${theme}/bg-work.png` };
   const light = theme === "light";
   const dim = light && phase !== "day" && phase !== "none";
   return {

@@ -207,7 +207,7 @@ test("the sanctum of stars is outside the clock but follows the season: one scen
   const a = L.lookArt({ theme: "astral3", phase: "night", season: "xmas", bucket: 170 });
   assert.deepEqual(a, {
     tablet: "mods/pixel-quest/art/look/tablet-astral-none.png",
-    deco: "mods/pixel-quest/art/look/deco-astral3-xmas-170.png",
+    deco: "mods/pixel-quest/art/look/deco-sanctum3-xmas-170.png",
     wall: "mods/pixel-quest/art/zone/astral3/bg-work.png",
   });
   // The other zones still follow the phase and the season, and have no wall of their own.
@@ -225,7 +225,7 @@ test("the sanctum's layout text: the stage's scene, outer night and focused pane
   const find = (n, id) => (n.id === id ? n : (n.children ?? []).map((c) => find(c, id)).find(Boolean));
   assert.equal(one.background.image, "mods/pixel-quest/art/zone/astral4/bg-work.png");
   assert.equal(find(one, "main-wrap").background.image, "mods/pixel-quest/art/look/tablet-astral-none.png");
-  assert.equal(find(one, "main").background.image, "mods/pixel-quest/art/look/deco-astral4-none-136.png");
+  assert.equal(find(one, "main").background.image, "mods/pixel-quest/art/look/deco-sanctum4-none-136.png");
   assert.equal(find(one, "main").content.pane.focus.color, "#e1b351");
   assert.equal(find(one, "main").content.pane.border.color, "#06070b");
   const text = at("astral4", "#e1b351");
