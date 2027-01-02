@@ -36,9 +36,10 @@ for n in ['m1', 'm2', 'm3', 'm4', 'm5', 'f1', 'f2', 'f3', 'f4', 'f5']:
     ox, oy = int(EDGE_X - 3 - legx) + WX, int(LEDGE_Y - seat) + WY
     size = save(sit, f'sit-{n}'); save(rod, f'rod-{n}')
     D['hero'][n] = {'size': size, 'at': [ox, oy], 'tip': [ox + int(tx), oy + int(ty)]}
-# The better rods: drawn for one hero so far (the other nine keep their own rod).
-D['rodUp'] = ['m3']
-for i in (2, 3, 4): save(rgba(f'fishing/gear/rod-m3-{i}.png'), f'rod-m3-{i}')
+# The better rods (oak, steel, abyss), one piece per hero on that hero's own rod canvas.
+D['rodUp'] = list(D['hero'])
+for n in D['rodUp']:
+    for i in (2, 3, 4): save(rgba(f'fishing/gear/rod-{n}-{i}.png'), f'rod-{n}-{i}')
 
 # The line and the float (four floats), cut to their cells. They hang from the m3 hero's rod tip:
 # the role moves them sideways to another hero's tip and continues the line up to it.
@@ -66,11 +67,12 @@ D['zoom'] = save(Image.open(A + 'fishing/zoom/zoom-bg.png').convert('RGB').crop(
 for i, n in enumerate(['zoom-float', 'zoom-float-feather', 'zoom-float-crystal', 'zoom-float-star']):
     save(rgba(f'fishing/zoom/{n}.png').crop(ZR), f'zoom-float-{i + 1}')
 
-# The twelve fish. (Shapes for the fish log's unknown ones are not drawn yet: the log shows "?".)
+# The twelve fish, and each one all black for the fish log (a fish not caught yet), as the pets' are.
 D['fish'] = {}
 for i in range(1, 13):
     im = rgba(f'fishing/fish/f{i:02d}.png'); k = f'f{i:02d}'
     D['fish'][k] = save(im, k)
+    s = np.array(im); s[..., :3] = 0; save(Image.fromarray(s), k + '-s')
 
 # The pets by the campfire: thirteen kinds, three stages.
 D['pet'] = {}

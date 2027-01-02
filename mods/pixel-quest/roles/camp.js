@@ -167,7 +167,7 @@ export default class Camp {
   water(u, h) {
     const f = F.readFish(eco()), s = this.s ?? { st: "paused" };
     const key = `${h.sex}${RANKS.findIndex((r) => r.key === h.shown) + 1}`, hr = A.hero[key] ?? A.hero.m1;
-    // The better rods are drawn for one hero so far: the others keep their own rod.
+    // Each hero has its own piece of each better rod (A.rodUp lists the heroes that do).
     const rod = f.rod > 0 && A.rodUp.includes(key) ? `rod-${key}-${f.rod + 1}` : `rod-${key}`;
     const ln = A.line[f.float], dx = hr.tip[0] - A.lineTop[0], gap = A.lineTop[1] - (hr.tip[1] + 3);
     const at = (name, size, x, y) => pic(u, `camp/${name}`, size[0] * 2, size[1] * 2).absolute().left(u(x * 2)).top(u(y * 2));
@@ -241,7 +241,7 @@ export default class Camp {
         .bg(P.chrome).border(u(2)).border_color(on ? P.g3 : P.ink).tooltip(say(x))
         .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
         .on_click((_e, cx) => { this.sel = on ? null : x.id; this.hint = on ? null : say(x); cx.notify(); })
-        .child(h_flex().h(u(70)).items_center().justify_center().child(got ? pic(u, `camp/${x.id}`, sz[0] * 2, sz[1] * 2) : div().text_size(u(24)).line_height(`${u(26)}px`).text_color(P.stone).child("?")))
+        .child(h_flex().h(u(70)).items_center().justify_center().child(pic(u, `camp/${x.id}${got ? "" : "-s"}`, sz[0] * 2, sz[1] * 2)))
         .child(small(u, got ? x.name : "???", got ? P.text : P.dim))
         .child(small(u, got ? `${g.name} · 낚은 수 ${fmt(f.caught[x.id] ?? 0)}` : g.name, g.color));
     };
